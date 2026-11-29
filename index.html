@@ -5,63 +5,50 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Link Player</title>
 <style>
-  :root{
-    --bg:#0a0c10; --bg2:#0f1319; --line:#1e2530; --txt:#e8edf5; --dim:#8b98ab;
-    --acc:#7c5cff; --acc2:#25d0c0; --ok:#3ddc84; --bad:#ff5c72;
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    background:
-      radial-gradient(1000px 500px at 12% -8%, rgba(124,92,255,.20), transparent 60%),
-      radial-gradient(800px 400px at 88% 0%, rgba(37,208,192,.14), transparent 60%),
-      var(--bg);
-    color:var(--txt); font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    min-height:100vh; display:flex; flex-direction:column;
-  }
-  header{padding:20px 18px 6px; max-width:1000px; margin:0 auto; width:100%}
-  .brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
-  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--acc),var(--acc2));
-    display:grid;place-items:center; font-weight:800; color:#0a0c10; font-size:17px}
-  .brand h1{font-size:17px; margin:0; letter-spacing:.2px}
-  .brand span{color:var(--dim); font-size:12px; display:block; font-weight:400; letter-spacing:0}
-  .bar{display:flex; gap:8px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:7px}
-  .bar input{flex:1; background:transparent; border:0; outline:0; color:var(--txt); font-size:15px; padding:10px 12px; min-width:0}
+  :root{--bg:#0a0c10;--bg2:#0f1319;--line:#1e2530;--txt:#e8edf5;--dim:#8b98ab;--acc:#7c5cff;--acc2:#25d0c0;--ok:#3ddc84;--bad:#ff5c72}
+  *{box-sizing:border-box}html,body{margin:0;padding:0}
+  body{background:radial-gradient(1000px 500px at 12% -8%,rgba(124,92,255,.20),transparent 60%),radial-gradient(800px 400px at 88% 0%,rgba(37,208,192,.14),transparent 60%),var(--bg);
+    color:var(--txt);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+  header{padding:20px 18px 6px;max-width:1000px;margin:0 auto;width:100%}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--acc),var(--acc2));display:grid;place-items:center;font-weight:800;color:#0a0c10;font-size:17px}
+  .brand h1{font-size:17px;margin:0}.brand span{color:var(--dim);font-size:12px;display:block;font-weight:400}
+  .bar{display:flex;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:7px}
+  .bar input{flex:1;background:transparent;border:0;outline:0;color:var(--txt);font-size:15px;padding:10px 12px;min-width:0}
   .bar input::placeholder{color:#5f6b7d}
-  .btn{border:0; border-radius:10px; padding:10px 15px; font-weight:650; font-size:14px; cursor:pointer;
-    background:#1a2130; color:var(--txt); transition:.15s}
+  .btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;font-size:14px;cursor:pointer;background:#1a2130;color:var(--txt);transition:.15s}
   .btn:hover{background:#232c3d}
-  .btn.go{background:linear-gradient(140deg,var(--acc),#5a3ff0); color:#fff}
+  .btn.go{background:linear-gradient(140deg,var(--acc),#5a3ff0);color:#fff}
   .btn.go:hover{filter:brightness(1.12)}
-  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--dim); font-weight:550; padding:8px 12px; font-size:13px}
-  .btn.ghost:hover{color:var(--txt); border-color:#33405a}
-  .hint{color:#66738a; font-size:12px; margin:10px 2px 0; display:flex; flex-wrap:wrap; gap:6px 14px}
-  .hint b{color:#93a1b8; font-weight:600}
-  .chips{display:flex; gap:7px; flex-wrap:wrap; margin:12px 0 0}
-  .chip{background:#131924; border:1px solid var(--line); color:#9aa8bd; font-size:12px;
-    padding:6px 10px; border-radius:20px; cursor:pointer; max-width:230px; overflow:hidden;
-    text-overflow:ellipsis; white-space:nowrap}
-  .chip:hover{border-color:var(--acc); color:#cfd8e6}
-  main{flex:1; max-width:1000px; margin:0 auto; width:100%; padding:16px 18px 40px}
-  .empty{color:#5d6a7d; text-align:center; padding:54px 20px; border:1px dashed var(--line); border-radius:16px; font-size:14px}
-  .panel{background:var(--bg2); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:14px}
-  .media{display:block; width:100%; max-height:74vh; background:#000; object-fit:contain}
-  .frame{border:0; height:74vh; background:#fff}
-  .audio{padding:26px 18px; background:var(--bg2)}
-  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 12px; border-top:1px solid var(--line); background:#0c1016}
-  .toolbar .tag{font-size:12px; color:var(--dim); margin-right:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .toolbar .tag b{color:var(--ok); font-weight:600}
-  .resolve{display:flex; flex-direction:column; align-items:center; gap:12px; padding:46px 20px; text-align:center}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--dim);font-weight:550;padding:8px 12px;font-size:13px}
+  .btn.ghost:hover{color:var(--txt);border-color:#33405a}
+  .hint{color:#66738a;font-size:12px;margin:10px 2px 0;display:flex;flex-wrap:wrap;gap:6px 14px}
+  .hint b{color:#93a1b8;font-weight:600}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
+  .chip{background:#131924;border:1px solid var(--line);color:#9aa8bd;font-size:12px;padding:6px 10px;border-radius:20px;cursor:pointer;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chip:hover{border-color:var(--acc);color:#cfd8e6}
+  main{flex:1;max-width:1000px;margin:0 auto;width:100%;padding:16px 18px 40px}
+  .empty{color:#5d6a7d;text-align:center;padding:54px 20px;border:1px dashed var(--line);border-radius:16px;font-size:14px}
+  .panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px}
+  .media{display:block;width:100%;max-height:76vh;background:#000;object-fit:contain}
+  .frame{border:0;width:100%;height:76vh;background:#fff}
+  .audio{padding:26px 18px;background:var(--bg2)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;border-top:1px solid var(--line);background:#0c1016}
+  .toolbar .tag{font-size:12px;color:var(--dim);margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .toolbar .tag b{color:var(--ok);font-weight:600}
+  .resolve{display:flex;flex-direction:column;align-items:center;gap:12px;padding:44px 20px;text-align:center}
   .spin{width:34px;height:34px;border-radius:50%;border:3px solid #222c3c;border-top-color:var(--acc);animation:sp .8s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .resolve p{margin:0; color:var(--dim); font-size:13.5px; max-width:430px}
-  .note{padding:10px 13px; font-size:12.5px; color:#8d9aad; background:#0e131a; border-top:1px solid var(--line)}
+  .resolve p{margin:0;color:var(--dim);font-size:13.5px;max-width:440px}
+  .log{font-size:11.5px;color:#5f6b7d;font-family:ui-monospace,monospace;text-align:left;background:#0b0f15;border:1px solid var(--line);border-radius:10px;padding:9px 12px;max-width:100%;width:420px;max-height:120px;overflow:auto}
+  .log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .note{padding:10px 13px;font-size:12.5px;color:#8d9aad;background:#0e131a;border-top:1px solid var(--line)}
   .note b{color:#c3ccda}
   .err{color:var(--bad)}
-  footer{max-width:1000px; margin:0 auto; width:100%; padding:0 18px 26px; color:#4f5a6b; font-size:11.5px}
-  .levels{display:flex; gap:6px; flex-wrap:wrap}
-  .levels button{font-size:11px; padding:4px 9px; border-radius:8px; background:#161d29; border:1px solid var(--line); color:#9aa8bd; cursor:pointer}
-  .levels button.on{border-color:var(--acc); color:#fff}
+  footer{max-width:1000px;margin:0 auto;width:100%;padding:0 18px 26px;color:#4f5a6b;font-size:11.5px}
+  .levels{display:flex;gap:6px;flex-wrap:wrap}
+  .levels button{font-size:11px;padding:4px 9px;border-radius:8px;background:#161d29;border:1px solid var(--line);color:#9aa8bd;cursor:pointer}
+  .levels button.on{border-color:var(--acc);color:#fff}
 </style>
 </head>
 <body>
@@ -69,40 +56,30 @@
 <header>
   <div class="brand">
     <div class="logo">▶</div>
-    <div>
-      <h1>Link Player</h1>
-      <span>paste any link — video, audio, image, page</span>
-    </div>
+    <div><h1>Link Player</h1><span>paste link — video seedha chalta hai</span></div>
   </div>
   <div class="bar">
-    <input id="url" type="url" placeholder="https://…  (direct file, diskwala / pixeldrain / drive / mediafire / youtube …)" spellcheck="false" autocomplete="off">
+    <input id="url" type="url" placeholder="diskwala link ya koi bhi video URL…" spellcheck="false" autocomplete="off">
     <button class="btn ghost" id="paste">Paste</button>
     <button class="btn go" id="go">Play</button>
   </div>
-  <div class="hint">
-    <span><b>Enter</b> to play</span>
-    <span>Direct media plays instantly</span>
-    <span>Page links: real video extract, warna page khul jayega</span>
-  </div>
+  <div class="hint"><span><b>Enter</b> = play</span><span>DiskWala link pe video extract hoti hai</span><span>Na mile to page khul jayega</span></div>
   <div class="chips" id="chips"></div>
 </header>
 
-<main id="stage">
-  <div class="empty">Koi link daalo aur <b>Play</b> dabao.</div>
-</main>
+<main id="stage"><div class="empty">Link daalo aur <b>Play</b> dabao.</div></main>
 
-<footer>Direct file → seedha player. Page link → pehle asli media URL nikalne ki koshish (fast, parallel), na mile to page khud khul jayega.</footer>
+<footer>DiskWala ke liye asli extractor API use hoti hai — video aapke app ke andar hi chalti hai.</footer>
 
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const stage = $("#stage");
-const input = $("#url");
-const chipsBox = $("#chips");
+const stage = $("#stage"), input = $("#url"), chipsBox = $("#chips");
 const HIST = "lp_hist_v3";
 let seq = 0;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- helpers ---------- */
+/* ---------- net helpers ---------- */
 const withTimeout = (p, ms) => new Promise((res, rej) => {
   const t = setTimeout(() => rej(new Error("timeout")), ms);
   p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
@@ -125,11 +102,17 @@ const PROXIES = [
   u => "https://api.cors.lol/?url=" + encodeURIComponent(u)
 ];
 
-/* direct + all proxies, raced */
 function getText(url, ms) {
   ms = ms || 2600;
   const list = [url].concat(PROXIES.map(p => p(url)));
   return Promise.any(list.map(u => withTimeout(rawFetch(u, {}, ms), ms + 250)));
+}
+
+function postJson(url, body, ms) {
+  ms = ms || 5000;
+  const h = { "Content-Type": "application/json" };
+  const list = [url, "https://corsproxy.io/?url=" + encodeURIComponent(url)];
+  return Promise.any(list.map(u => withTimeout(rawFetch(u, { method: "POST", headers: h, body }, ms), ms + 400)));
 }
 
 function raceAll(fns, total) {
@@ -142,14 +125,12 @@ function raceAll(fns, total) {
         if (fin) return;
         if (v) { fin = true; clearTimeout(stop); res(v); }
         else if (++done === fns.length) { fin = true; clearTimeout(stop); res(null); }
-      }).catch(() => {
-        if (++done === fns.length && !fin) { fin = true; clearTimeout(stop); res(null); }
-      });
+      }).catch(() => { if (++done === fns.length && !fin) { fin = true; clearTimeout(stop); res(null); } });
     });
   });
 }
 
-/* ---------- media scanning ---------- */
+/* ---------- media scan ---------- */
 const MEDIA_RE = /https?:\/\/[^\s"'<>\\)]+?\.(?:mp4|m3u8|webm|mkv|mov|m4v|mp3|m4a|wav|ogg|jpg|jpeg|png|gif|webp|pdf)(?:\?[^\s"'<>\\)]*)?/gi;
 const JUNK = /(ytimg|ggpht|gstatic|googleapis|youtube\.com\/|doubleclick|weforads|cloudflareinsights|googletagmanager|fonts\.|schema\.org)/i;
 
@@ -157,22 +138,31 @@ function scanMedia(text) {
   const out = [], seen = new Set();
   let m; MEDIA_RE.lastIndex = 0;
   while ((m = MEDIA_RE.exec(text))) {
-    const u = m[0].replace(/\\\//g, "/").replace(/&amp;/g, "&");
+    const u = m[0].replace(/\\\//g, "/").replace(/&amp;/g, "&").replace(/\\u0026/g, "&");
     if (JUNK.test(u) || seen.has(u)) continue;
     seen.add(u);
     let s = 0;
     if (/\.(mp4|m3u8|m4v|mkv|mov)(\?|$)/i.test(u)) s += 6;
-    if (/(s3|amazonaws|cloudfront|udapi|diskwala|cdn|storage|r2\.dev)/i.test(u)) s += 4;
+    if (/(s3|amazonaws|cloudfront|diskwala|cdn|storage|r2\.dev|workers\.dev)/i.test(u)) s += 4;
     if (/thumb|poster|logo|icon|avatar|sprite/i.test(u)) s -= 3;
     out.push({ u, s });
   }
   return out.sort((a, b) => b.s - a.s);
 }
 
+/* JSON se sabse acchi media URL nikalo (kisi bhi field naam se) */
 function pickFromJson(text) {
   let d; try { d = JSON.parse(text); } catch { return null; }
   const hits = scanMedia(JSON.stringify(d));
-  return hits.length ? hits[0].u : null;
+  if (hits.length) return hits[0].u;
+  // koi bhi plain http url jo media jaisa ho (bina extension bhi)
+  const any = JSON.stringify(d).match(/https?:\/\/[^\s"'<>\\)]{12,}/g) || [];
+  for (const u of any) {
+    const clean = u.replace(/\\\//g, "/");
+    if (JUNK.test(clean)) continue;
+    if (/(download|stream|play|file|media|dl)/i.test(clean)) return clean;
+  }
+  return null;
 }
 
 /* ---------- classification ---------- */
@@ -193,103 +183,118 @@ function classify(u) {
 }
 
 function embedSrc(u, kind) {
-  if (kind === "yt") {
-    const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
-    const t = u.match(/[?&]t=(\d+)/);
-    return "https://www.youtube-nocookie.com/embed/" + (m ? m[1] : "") + (t ? "?start=" + t[1] : "");
-  }
-  if (kind === "vimeo") {
-    const m = u.match(/vimeo\.com\/(\d+)/);
-    return "https://player.vimeo.com/video/" + (m ? m[1] : "");
-  }
-  if (kind === "dm") {
-    const m = u.match(/(?:video\/|dai\.ly\/)([A-Za-z0-9]+)/);
-    return "https://www.dailymotion.com/embed/video/" + (m ? m[1] : "");
-  }
-  if (kind === "sc") {
-    return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) + "&color=%237c5cff";
-  }
-  if (kind === "gdrive") {
-    const m = u.match(/\/d\/([A-Za-z0-9_-]+)/);
-    return "https://drive.google.com/file/d/" + (m ? m[1] : "") + "/preview";
-  }
+  if (kind === "yt") { const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/); return "https://www.youtube-nocookie.com/embed/" + (m ? m[1] : ""); }
+  if (kind === "vimeo") { const m = u.match(/vimeo\.com\/(\d+)/); return "https://player.vimeo.com/video/" + (m ? m[1] : ""); }
+  if (kind === "dm") { const m = u.match(/(?:video\/|dai\.ly\/)([A-Za-z0-9]+)/); return "https://www.dailymotion.com/embed/video/" + (m ? m[1] : ""); }
+  if (kind === "sc") return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) + "&color=%237c5cff";
+  if (kind === "gdrive") { const m = u.match(/\/d\/([A-Za-z0-9_-]+)/); return "https://drive.google.com/file/d/" + (m ? m[1] : "") + "/preview"; }
   return u;
 }
 
-/* ---------- site resolvers ---------- */
-function diskwalaId(u) {
+/* ---------- DISKWALA: asli extractor ---------- */
+const DW_DL = "https://api2.diskwala.net/api/diskwala/download";
+const DW_ST = "https://api2.diskwala.net/api/diskwala/status";
+const isDiskwala = u => /diskwala\.(com|app|net|link|in|site)/i.test(u);
+
+function dwId(u) {
   const m = u.match(/diskwala\.(?:com|app|net|link|in|site)\/(?:app|f|file|v|view|s)\/([A-Za-z0-9]{10,48})/i);
   return m ? m[1] : null;
 }
 
-async function resolveDiskwala(u) {
-  const id = diskwalaId(u);
+/* purana official endpoint (agar Appicrypt kabhi optional ho jaye) */
+async function dwTempInfo(u) {
+  const id = dwId(u);
   if (!id) return null;
   const base = "https://udapi.diskwala.com/api/v1";
-  const bodies = [{ temp_id: id }, { tempId: id }, { id }, { file_id: id }, { fileId: id }, { code: id }, { slug: id }];
-  const headers = [
-    { "Content-Type": "application/json" },
-    { "Content-Type": "application/json", Appicrypt: "web" },
-    { "Content-Type": "application/json", appicrypt: "web", Origin: "https://www.diskwala.com" }
-  ];
+  const bodies = [{ temp_id: id }, { tempId: id }, { id }, { file_id: id }, { fileId: id }, { code: id }];
+  const hs = [{ "Content-Type": "application/json" }, { "Content-Type": "application/json", Appicrypt: "web" }];
   const jobs = [];
-  const ep = base + "/file/temp_info";
-
-  for (const b of bodies) {
-    for (const h of headers) {
-      jobs.push(() => withTimeout(rawFetch(ep, { method: "POST", headers: h, body: JSON.stringify(b) }, 2600), 2900).then(pickFromJson));
-      jobs.push(() => withTimeout(rawFetch("https://corsproxy.io/?url=" + encodeURIComponent(ep), { method: "POST", headers: h, body: JSON.stringify(b) }, 3000), 3300).then(pickFromJson));
-    }
+  for (const b of bodies) for (const h of hs) {
+    jobs.push(() => withTimeout(rawFetch(base + "/file/temp_info", { method: "POST", headers: h, body: JSON.stringify(b) }, 2500), 2800).then(pickFromJson));
   }
-  for (const p of ["/public/file/", "/file/info/", "/public/temp_info/", "/file/"]) {
-    jobs.push(() => withTimeout(rawFetch(base + p + id, {}, 1800), 2100).then(pickFromJson));
-  }
-  const hit = await raceAll(jobs, 4000);
-  return hit ? { url: hit, via: "DiskWala API" } : null;
+  return raceAll(jobs, 3500);
 }
 
-async function resolvePixeldrain(u) {
-  const m = u.match(/pixeldrain\.com\/u\/([A-Za-z0-9]+)/);
-  if (!m) return null;
-  const meta = await withTimeout(rawFetch("https://pixeldrain.com/api/file/" + m[1] + "/info", {}, 2000), 2300);
-  const j = JSON.parse(meta);
-  if (j && j.name) return { url: "https://pixeldrain.com/api/file/" + m[1] + "?download", via: "PixelDrain" };
+/* naya extractor: start + poll */
+async function dwExtract(u, log) {
+  const id = dwId(u);
+  if (!id) return null;
+
+  const kick = body => postJson(DW_DL, JSON.stringify(body), 5000).then(t => {
+    log && log("start " + Object.keys(body)[0] + " → ok");
+    return t;
+  }).catch(() => null);
+
+  kick({ link: u });
+  kick({ url: u });
+  // GET variant bhi
+  withTimeout(rawFetch(DW_DL + "?link=" + encodeURIComponent(u), {}, 4000), 4300).catch(() => null);
+
+  const st = DW_ST + "?link=" + encodeURIComponent(u);
+  const end = Date.now() + 22000;
+  let i = 0, last = "";
+
+  while (Date.now() < end) {
+    await sleep(700 + Math.min(i * 90, 700));
+    i++;
+    let txt = null;
+    try { txt = await getText(st, 2400); } catch (e) {}
+    if (!txt) { log && log("poll " + i + " → no data"); continue; }
+
+    const hit = pickFromJson(txt);
+    if (hit) { log && log("poll " + i + " → URL mil gaya"); return hit; }
+
+    let s = "";
+    try { const j = JSON.parse(txt); s = String(j.status || j.state || j.msg || j.message || ""); } catch (e) {}
+    if (s && s !== last) { last = s; log && log("poll " + i + " → " + s); }
+  }
   return null;
 }
 
-async function resolveMediafire(u) {
-  const html = await getText(u, 2600);
-  const m = html.match(/href="(https:\/\/download[^"]+\.mediafire\.com\/[^"]+)"/i);
-  return m ? { url: m[1].replace(/&amp;/g, "&"), via: "MediaFire" } : null;
+async function resolveDiskwala(u, log) {
+  const hit = await Promise.any([
+    withTimeout(dwExtract(u, log), 23000),
+    withTimeout(dwTempInfo(u).then(v => v || Promise.reject(new Error("no"))), 4000)
+  ]).catch(() => null);
+  return hit ? { url: hit, via: "DiskWala extractor" } : null;
 }
 
+/* ---------- other sites ---------- */
+async function resolvePixeldrain(u) {
+  const m = u.match(/pixeldrain\.com\/u\/([A-Za-z0-9]+)/);
+  if (!m) return null;
+  const j = JSON.parse(await withTimeout(rawFetch("https://pixeldrain.com/api/file/" + m[1] + "/info", {}, 2000), 2300));
+  return j && j.name ? { url: "https://pixeldrain.com/api/file/" + m[1] + "?download", via: "PixelDrain" } : null;
+}
+async function resolveMediafire(u) {
+  const html = await getText(u, 2600);
+  const m = html.match(/href="(https:\/\/download[^"]+mediafire\.com\/[^"]+)"/i);
+  return m ? { url: m[1].replace(/&amp;/g, "&"), via: "MediaFire" } : null;
+}
 async function resolveGofile(u) {
   const m = u.match(/gofile\.io\/d\/([A-Za-z0-9]+)/);
   if (!m) return null;
-  const t = await withTimeout(rawFetch("https://api.gofile.io/contents/" + m[1] + "?wt=4fd6sg89d7s6", {}, 2200), 2500);
-  const j = JSON.parse(t);
+  const j = JSON.parse(await withTimeout(rawFetch("https://api.gofile.io/contents/" + m[1] + "?wt=4fd6sg89d7s6", {}, 2200), 2500));
   const kids = j && j.data && j.data.children ? Object.values(j.data.children) : [];
   const v = kids.find(c => c.link && /video|audio|image/i.test(c.mimetype || ""));
   return v ? { url: v.link, via: "GoFile" } : null;
 }
-
 async function scrapePage(u) {
   const html = await getText(u, 2600);
   const hits = scanMedia(html);
-  if (!hits.length) return null;
-  return hits[0].s >= 4 ? { url: hits[0].u, via: "Page scan" } : null;
+  return hits.length && hits[0].s >= 4 ? { url: hits[0].u, via: "Page scan" } : null;
 }
 
-function resolvePage(u) {
+function resolvePage(u, log) {
   const jobs = [() => scrapePage(u)];
-  if (/diskwala\./i.test(u)) jobs.unshift(() => resolveDiskwala(u));
+  if (isDiskwala(u)) jobs.unshift(() => resolveDiskwala(u, log));
   if (/pixeldrain\.com/i.test(u)) jobs.unshift(() => resolvePixeldrain(u));
   if (/mediafire\.com/i.test(u)) jobs.unshift(() => resolveMediafire(u));
   if (/gofile\.io/i.test(u)) jobs.unshift(() => resolveGofile(u));
-  return raceAll(jobs, 5200);
+  return raceAll(jobs, 24000);
 }
 
-/* ---------- rendering ---------- */
+/* ---------- UI ---------- */
 function clear() {
   stage.querySelectorAll("video,audio").forEach(m => { try { m.pause(); } catch (e) {} });
   stage.innerHTML = "";
@@ -302,9 +307,9 @@ function toolbar(url, via, pageUrl) {
   tag.className = "tag";
   tag.innerHTML = via ? "resolved via <b>" + via + "</b>" : "source";
   bar.appendChild(tag);
-  const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = label; b.onclick = fn; bar.appendChild(b); };
+  const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = label; b.onclick = fn; bar.appendChild(b); return b; };
   mk("Open direct", () => window.open(url, "_blank", "noopener"));
-  mk("Copy link", () => navigator.clipboard.writeText(url).then(() => mk.flash));
+  mk("Copy", () => { navigator.clipboard.writeText(url); });
   if (pageUrl) mk("Open page", () => window.open(pageUrl, "_blank", "noopener"));
   const dl = document.createElement("a");
   dl.className = "btn ghost"; dl.textContent = "Download"; dl.href = url; dl.download = ""; dl.target = "_blank";
@@ -326,18 +331,13 @@ async function hlsPlay(video, url) {
   hls.loadSource(url); hls.attachMedia(video);
   hls.on(Hls.Events.MANIFEST_PARSED, (e, d) => {
     const bar = video.closest(".panel").querySelector(".toolbar");
-    if (d.levels.length > 1) {
-      const box = document.createElement("div");
-      box.className = "levels";
+    if (bar && d.levels.length > 1) {
+      const box = document.createElement("div"); box.className = "levels";
       d.levels.slice().sort((a, b) => b.height - a.height).forEach((lv, i) => {
         const b = document.createElement("button");
-        b.textContent = (lv.height ? lv.height + "p" : Math.round(lv.bitrate / 1000) + "k");
-        b.onclick = () => {
-          hls.currentLevel = hls.levels.indexOf(lv);
-          box.querySelectorAll("button").forEach(x => x.classList.remove("on"));
-          b.classList.add("on");
-        };
-        if (i === 0) b.classList.add("on");
+        b.textContent = lv.height ? lv.height + "p" : Math.round(lv.bitrate / 1000) + "k";
+        b.onclick = () => { hls.currentLevel = hls.levels.indexOf(lv); box.querySelectorAll("button").forEach(x => x.classList.remove("on")); b.classList.add("on"); };
+        if (!i) b.classList.add("on");
         box.appendChild(b);
       });
       bar.insertBefore(box, bar.firstChild);
@@ -354,18 +354,17 @@ function play(url, kind, via, pageUrl) {
   if (kind === "image") { el = document.createElement("img"); el.className = "media"; el.src = url; }
   else if (kind === "audio") { el = document.createElement("audio"); el.className = "audio"; el.controls = true; el.src = url; el.autoplay = true; }
   else if (kind === "pdf") { el = document.createElement("iframe"); el.className = "frame"; el.src = url; }
-  else if (kind === "yt" || kind === "vimeo" || kind === "dm" || kind === "sc" || kind === "gdrive") {
+  else if (["yt", "vimeo", "dm", "sc", "gdrive"].includes(kind)) {
     el = document.createElement("iframe"); el.className = "frame"; el.src = embedSrc(url, kind);
     el.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; el.allowFullscreen = true;
   } else {
     el = document.createElement("video");
-    el.className = "media"; el.controls = true; el.playsInline = true; el.autoplay = true;
-    el.preload = "auto";
+    el.className = "media"; el.controls = true; el.playsInline = true; el.autoplay = true; el.preload = "auto";
     if (kind === "hls") hlsPlay(el, url); else el.src = url;
     el.onerror = () => {
       const n = document.createElement("div");
       n.className = "note err";
-      n.textContent = "Ye direct link browser mein load nahi hui. Neeche page kholo.";
+      n.textContent = "Direct link load nahi hui — neeche page se try karo.";
       panel.appendChild(n);
       if (pageUrl) showIframe(panel, pageUrl);
     };
@@ -374,7 +373,6 @@ function play(url, kind, via, pageUrl) {
   panel.appendChild(el);
   panel.appendChild(toolbar(url, via, pageUrl));
   stage.appendChild(panel);
-  if (kind !== "image" && kind !== "pdf") el.focus && el.focus();
 }
 
 function showIframe(panel, pageUrl, note) {
@@ -382,32 +380,47 @@ function showIframe(panel, pageUrl, note) {
   panel.querySelectorAll(".resolve").forEach(n => n.remove());
   const f = document.createElement("iframe");
   f.className = "frame"; f.src = pageUrl;
-  f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
-  f.allowFullscreen = true;
+  f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; f.allowFullscreen = true;
   panel.appendChild(f);
   const n = document.createElement("div");
   n.className = "note";
-  n.innerHTML = "<b>Page mode.</b> Direct video na mila, page khud khul gaya. " +
-    "Agar yahan video chal rahi hai to <b>Open direct</b> se full screen karo.";
+  n.innerHTML = "<b>Page mode.</b> Extract fail hua. " + (note || "");
   panel.appendChild(n);
-  if (note) n.insertAdjacentHTML("beforeend", " <span>" + note + "</span>");
 }
 
-function resolvePanel(pageUrl) {
+function resolvePanel(pageUrl, onLog) {
   const panel = document.createElement("div");
   panel.className = "panel";
   const box = document.createElement("div");
   box.className = "resolve";
-  box.innerHTML = '<div class="spin"></div><p>Video ka asli address nikal raha hoon… 2–3 second. Na mile to page khud khul jayega.</p>' +
-    '<div><button class="btn ghost" id="skip">Page hi kholo</button></div>';
+  const p = document.createElement("p");
+  p.textContent = isDiskwala(pageUrl)
+    ? "DiskWala se video nikal raha hoon — 3 se 10 second. Rukna mat, chalti rahegi."
+    : "Video ka address dhoondh raha hoon…";
+  box.innerHTML = '<div class="spin"></div>';
+  box.appendChild(p);
+  const logBox = document.createElement("div");
+  logBox.className = "log";
+  box.appendChild(logBox);
+  const skip = document.createElement("button");
+  skip.className = "btn ghost"; skip.textContent = "Page hi kholo";
+  skip.onclick = () => showIframe(panel, pageUrl, "Aapne page mode chuna.");
+  box.appendChild(skip);
   panel.appendChild(box);
   stage.appendChild(panel);
-  box.querySelector("#skip").onclick = () => showIframe(panel, pageUrl);
-  return panel;
+
+  onLog = msg => {
+    if (!panel.isConnected) return;
+    const d = document.createElement("div");
+    d.textContent = "• " + msg;
+    logBox.appendChild(d);
+    logBox.scrollTop = logBox.scrollHeight;
+  };
+  return { panel, log: onLog };
 }
 
 function render(raw) {
-  const url = raw.trim();
+  const url = (raw || "").trim();
   if (!url) return;
   const my = ++seq;
   clear();
@@ -415,27 +428,29 @@ function render(raw) {
   input.value = url;
 
   const kind = classify(url);
-
   if (kind !== "page") { play(url, kind, null, null); return; }
 
-  const panel = resolvePanel(url);
-  let swapped = false;
-  const timer = setTimeout(() => { if (my === seq) showIframe(panel, url); }, 2800);
+  const { panel, log } = resolvePanel(url);
+  let done = false;
 
-  resolvePage(url).then(hit => {
-    if (my !== seq) return;
-    clearTimeout(timer);
-    if (hit && hit.url && classify(hit.url) !== "page") {
-      swapped = true;
+  // DiskWala pe iframe sirf 12s baad (extract ko chance do)
+  const grace = isDiskwala(url) ? 12000 : 2800;
+  const timer = setTimeout(() => { if (my === seq && !done) showIframe(panel, url, "Abhi tak nahi mila, background mein try jaari hai."); }, grace);
+
+  resolvePage(url, log).then(hit => {
+    if (my === seq && hit && hit.url && classify(hit.url) !== "page") {
+      done = true;
+      clearTimeout(timer);
       clear();
       play(hit.url, classify(hit.url), hit.via, url);
-    } else if (!panel.querySelector("iframe")) {
+    } else if (my === seq && !panel.querySelector("iframe")) {
+      done = true; clearTimeout(timer);
       showIframe(panel, url, "Koi direct media nahi mila.");
     }
   }).catch(() => {
-    if (my !== seq) return;
+    if (my !== seq || done) return;
     clearTimeout(timer);
-    if (!swapped && !panel.querySelector("iframe")) showIframe(panel, url, "Resolve fail hua.");
+    showIframe(panel, url, "Resolve fail hua.");
   });
 }
 
@@ -446,8 +461,7 @@ function loadHist() {
   chipsBox.innerHTML = "";
   h.slice(0, 8).forEach(u => {
     const c = document.createElement("button");
-    c.className = "chip"; c.textContent = u.replace(/^https?:\/\//, "");
-    c.title = u;
+    c.className = "chip"; c.textContent = u.replace(/^https?:\/\//, ""); c.title = u;
     c.onclick = () => render(u);
     chipsBox.appendChild(c);
   });
@@ -468,8 +482,8 @@ $("#paste").onclick = async () => {
   catch (e) { input.focus(); }
 };
 
-const q = new URLSearchParams(location.search).get("u");
 loadHist();
+const q = new URLSearchParams(location.search).get("u");
 if (q) render(q);
 </script>
 </body>
