@@ -3,601 +3,474 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Link Player — link daalo, yahin chale</title>
+<title>Link Player</title>
 <style>
   :root{
-    --bg:#0a0b10; --panel:#12141c; --line:#232734; --txt:#e8eaf2; --dim:#8a90a6;
-    --acc:#7c5cff; --acc2:#22d3ee; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444;
+    --bg:#0a0c10; --bg2:#0f1319; --line:#1e2530; --txt:#e8edf5; --dim:#8b98ab;
+    --acc:#7c5cff; --acc2:#25d0c0; --ok:#3ddc84; --bad:#ff5c72;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;min-height:100%}
+  html,body{margin:0;padding:0}
   body{
-    background:radial-gradient(1200px 600px at 15% -10%, #1a1636 0%, transparent 60%),
-               radial-gradient(900px 500px at 100% 0%, #0e2b33 0%, transparent 55%), var(--bg);
+    background:
+      radial-gradient(1000px 500px at 12% -8%, rgba(124,92,255,.20), transparent 60%),
+      radial-gradient(800px 400px at 88% 0%, rgba(37,208,192,.14), transparent 60%),
+      var(--bg);
     color:var(--txt); font:15px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    padding:20px; display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; display:flex; flex-direction:column;
   }
-  .wrap{width:100%; max-width:1000px}
-  header{display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap}
-  .logo{width:38px;height:38px;border-radius:11px; flex:0 0 auto;
-    background:linear-gradient(135deg,var(--acc),var(--acc2));
-    display:grid;place-items:center;color:#0a0b10;font-weight:900;font-size:18px}
-  h1{font-size:18px;margin:0;letter-spacing:-.3px}
-  h1 span{color:var(--dim);font-weight:500;font-size:12.5px;display:block;letter-spacing:0}
-  .bar{display:flex;gap:9px;flex-wrap:wrap}
-  input[type=url]{flex:1 1 320px; min-width:0; padding:14px 15px; border-radius:12px;
-    background:var(--panel); border:1px solid var(--line); color:var(--txt); font-size:15px;
-    outline:none; transition:border-color .15s, box-shadow .15s}
-  input[type=url]:focus{border-color:var(--acc); box-shadow:0 0 0 3px #7c5cff2e}
-  button{padding:14px 20px; border-radius:12px; border:1px solid var(--line);
-    background:var(--panel); color:var(--txt); font-size:14px; font-weight:600; cursor:pointer; transition:.15s}
-  button:hover{border-color:var(--acc); color:#fff}
-  button.primary{background:linear-gradient(135deg,var(--acc),#5b3df5); border-color:transparent; color:#fff}
-  button.primary:hover{filter:brightness(1.12)}
-  button:disabled{opacity:.5; cursor:progress}
-  .tools{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; min-height:24px}
-  .badge{font-size:11px; font-weight:800; letter-spacing:.7px; text-transform:uppercase;
-    padding:5px 10px; border-radius:99px; border:1px solid var(--line); color:var(--dim);
-    background:#0e1017; display:none}
-  .badge.on{display:inline-block}
-  .badge.video,.badge.hls,.badge.dash{color:var(--ok); border-color:#22c55e55}
-  .badge.embed{color:var(--warn); border-color:#f59e0b55}
-  .status{font-size:12.5px; color:var(--dim)}
-  .title{font-size:15px; font-weight:600; margin:12px 2px 0; color:#fff; display:none}
-  .title.on{display:block}
-  .stage{margin-top:12px; border-radius:16px; overflow:hidden; background:#05060a;
-    border:1px solid var(--line); min-height:120px; display:grid; place-items:center}
-  .stage video,.stage iframe,.stage img,.stage audio{width:100%; display:block; border:0}
-  .stage video{max-height:74vh; background:#000}
-  .stage img{max-height:78vh; object-fit:contain; margin:auto}
-  .stage audio{padding:26px}
-  .stage iframe{height:min(74vh,620px)}
-  .stage .pdf{height:min(82vh,780px)}
-  .empty{color:var(--dim); text-align:center; padding:48px 22px; font-size:14px}
-  .empty b{color:var(--txt)}
-  .note{margin-top:12px; font-size:13px; color:var(--dim); display:none; line-height:1.6}
-  .note.on{display:block}
-  .note b{color:var(--warn)}
-  .actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
-  .actions a, .actions button{font-size:13px; padding:9px 14px; border-radius:10px; text-decoration:none;
-    border:1px solid var(--line); color:var(--txt); background:#0e1017; cursor:pointer}
-  .actions a:hover, .actions button:hover{border-color:var(--acc2); color:#fff}
-  .hist{margin-top:20px}
-  .hist h2{font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--dim); margin:0 0 8px}
-  .chips{display:flex; gap:7px; flex-wrap:wrap}
-  .chip{font-size:12px; padding:7px 11px; border-radius:99px; background:#0e1017;
-    border:1px solid var(--line); color:var(--dim); cursor:pointer; max-width:280px;
-    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .chip:hover{color:#fff; border-color:var(--acc)}
-  .qsel{display:none; align-items:center; gap:7px; font-size:12px; color:var(--dim)}
-  .qsel.on{display:flex}
-  select{background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:12px}
-  footer{margin-top:24px; font-size:11px; color:#5c6275; text-align:center; line-height:1.7}
+  header{padding:20px 18px 6px; max-width:1000px; margin:0 auto; width:100%}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:14px}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(140deg,var(--acc),var(--acc2));
+    display:grid;place-items:center; font-weight:800; color:#0a0c10; font-size:17px}
+  .brand h1{font-size:17px; margin:0; letter-spacing:.2px}
+  .brand span{color:var(--dim); font-size:12px; display:block; font-weight:400; letter-spacing:0}
+  .bar{display:flex; gap:8px; background:var(--bg2); border:1px solid var(--line); border-radius:14px; padding:7px}
+  .bar input{flex:1; background:transparent; border:0; outline:0; color:var(--txt); font-size:15px; padding:10px 12px; min-width:0}
+  .bar input::placeholder{color:#5f6b7d}
+  .btn{border:0; border-radius:10px; padding:10px 15px; font-weight:650; font-size:14px; cursor:pointer;
+    background:#1a2130; color:var(--txt); transition:.15s}
+  .btn:hover{background:#232c3d}
+  .btn.go{background:linear-gradient(140deg,var(--acc),#5a3ff0); color:#fff}
+  .btn.go:hover{filter:brightness(1.12)}
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--dim); font-weight:550; padding:8px 12px; font-size:13px}
+  .btn.ghost:hover{color:var(--txt); border-color:#33405a}
+  .hint{color:#66738a; font-size:12px; margin:10px 2px 0; display:flex; flex-wrap:wrap; gap:6px 14px}
+  .hint b{color:#93a1b8; font-weight:600}
+  .chips{display:flex; gap:7px; flex-wrap:wrap; margin:12px 0 0}
+  .chip{background:#131924; border:1px solid var(--line); color:#9aa8bd; font-size:12px;
+    padding:6px 10px; border-radius:20px; cursor:pointer; max-width:230px; overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap}
+  .chip:hover{border-color:var(--acc); color:#cfd8e6}
+  main{flex:1; max-width:1000px; margin:0 auto; width:100%; padding:16px 18px 40px}
+  .empty{color:#5d6a7d; text-align:center; padding:54px 20px; border:1px dashed var(--line); border-radius:16px; font-size:14px}
+  .panel{background:var(--bg2); border:1px solid var(--line); border-radius:16px; overflow:hidden; margin-bottom:14px}
+  .media{display:block; width:100%; max-height:74vh; background:#000; object-fit:contain}
+  .frame{border:0; height:74vh; background:#fff}
+  .audio{padding:26px 18px; background:var(--bg2)}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding:10px 12px; border-top:1px solid var(--line); background:#0c1016}
+  .toolbar .tag{font-size:12px; color:var(--dim); margin-right:auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .toolbar .tag b{color:var(--ok); font-weight:600}
+  .resolve{display:flex; flex-direction:column; align-items:center; gap:12px; padding:46px 20px; text-align:center}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid #222c3c;border-top-color:var(--acc);animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .resolve p{margin:0; color:var(--dim); font-size:13.5px; max-width:430px}
+  .note{padding:10px 13px; font-size:12.5px; color:#8d9aad; background:#0e131a; border-top:1px solid var(--line)}
+  .note b{color:#c3ccda}
+  .err{color:var(--bad)}
+  footer{max-width:1000px; margin:0 auto; width:100%; padding:0 18px 26px; color:#4f5a6b; font-size:11.5px}
+  .levels{display:flex; gap:6px; flex-wrap:wrap}
+  .levels button{font-size:11px; padding:4px 9px; border-radius:8px; background:#161d29; border:1px solid var(--line); color:#9aa8bd; cursor:pointer}
+  .levels button.on{border-color:var(--acc); color:#fff}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+
+<header>
+  <div class="brand">
     <div class="logo">▶</div>
-    <h1>Link Player <span>Link daalo — page ke andar se video nikaal kar yahin chalayega</span></h1>
-  </header>
-
+    <div>
+      <h1>Link Player</h1>
+      <span>paste any link — video, audio, image, page</span>
+    </div>
+  </div>
   <div class="bar">
-    <input id="url" type="url" placeholder="https://... koi bhi link paste karo (Enter)" autocomplete="off" spellcheck="false">
-    <button class="primary" id="load">Load</button>
-    <button id="clear">Clear</button>
+    <input id="url" type="url" placeholder="https://…  (direct file, diskwala / pixeldrain / drive / mediafire / youtube …)" spellcheck="false" autocomplete="off">
+    <button class="btn ghost" id="paste">Paste</button>
+    <button class="btn go" id="go">Play</button>
   </div>
-
-  <div class="tools">
-    <span class="badge" id="badge"></span>
-    <span class="qsel" id="qsel">Quality <select id="quality"><option value="-1">Auto</option></select></span>
-    <span class="status" id="status"></span>
+  <div class="hint">
+    <span><b>Enter</b> to play</span>
+    <span>Direct media plays instantly</span>
+    <span>Page links: real video extract, warna page khul jayega</span>
   </div>
+  <div class="chips" id="chips"></div>
+</header>
 
-  <div class="title" id="title"></div>
+<main id="stage">
+  <div class="empty">Koi link daalo aur <b>Play</b> dabao.</div>
+</main>
 
-  <div class="stage" id="stage">
-    <div class="empty">Abhi kuch load nahi hua.<br><b>Upar koi bhi link daalo.</b> App khud us page ke andar se video/audio/image nikaal kar yahin chalata hai.</div>
-  </div>
+<footer>Direct file → seedha player. Page link → pehle asli media URL nikalne ki koshish (fast, parallel), na mile to page khud khul jayega.</footer>
 
-  <div class="note" id="note"></div>
-  <div class="actions" id="actions"></div>
-
-  <div class="hist" id="histWrap" style="display:none">
-    <h2>Recent</h2>
-    <div class="chips" id="hist"></div>
-  </div>
-
-  <footer>Resolve ke liye public CORS proxies use hote hain. Direct file/stream sabse best chalte hain.</footer>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
 <script>
-(() => {
-  const $ = id => document.getElementById(id);
-  const stage = $('stage'), input = $('url'), badge = $('badge'), note = $('note'),
-        actions = $('actions'), titleEl = $('title'), qsel = $('qsel'), quality = $('quality'),
-        statusEl = $('status'), loadBtn = $('load');
-  const HKEY = 'lp_hist_v2';
-  let hls = null, dash = null, seq = 0;
+"use strict";
+const $ = s => document.querySelector(s);
+const stage = $("#stage");
+const input = $("#url");
+const chipsBox = $("#chips");
+const HIST = "lp_hist_v3";
+let seq = 0;
 
-  const VID = ['mp4','webm','ogv','ogg','mov','m4v','mkv','avi','flv','3gp'];
-  const AUD = ['mp3','wav','m4a','aac','flac','opus','wma'];
-  const IMG = ['jpg','jpeg','png','gif','webp','avif','svg','bmp','ico'];
+/* ---------- helpers ---------- */
+const withTimeout = (p, ms) => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(new Error("timeout")), ms);
+  p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+});
 
-  // proxies: first = direct
-  const PROXIES = [
-    u => u,
-    u => 'https://corsproxy.io/?url=' + encodeURIComponent(u),
-    u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
-    u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u)
-  ];
+async function rawFetch(url, opts, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, Object.assign({ credentials: "omit", signal: c.signal }, opts || {}));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
 
-  function normalize(raw){
-    let s = (raw || '').trim();
-    if(!s) return '';
-    if(s.startsWith('//')) s = 'https:' + s;
-    else if(!/^[a-z][a-z0-9+.\-]*:\/\//i.test(s)) s = 'https://' + s;
-    return s;
-  }
+const PROXIES = [
+  u => "https://corsproxy.io/?url=" + encodeURIComponent(u),
+  u => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u),
+  u => "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(u),
+  u => "https://api.cors.lol/?url=" + encodeURIComponent(u)
+];
 
-  function ext(p){
-    const m = (p || '').toLowerCase().match(/\.([a-z0-9]{1,6})(?:$|\?|#)/);
-    return m ? m[1] : '';
-  }
+/* direct + all proxies, raced */
+function getText(url, ms) {
+  ms = ms || 2600;
+  const list = [url].concat(PROXIES.map(p => p(url)));
+  return Promise.any(list.map(u => withTimeout(rawFetch(u, {}, ms), ms + 250)));
+}
 
-  function reset(){
-    if(hls){ hls.destroy(); hls = null; }
-    if(dash){ try{ dash.reset(); }catch(e){} dash = null; }
-    stage.innerHTML = '';
-    note.className = 'note'; note.textContent = '';
-    actions.innerHTML = '';
-    titleEl.className = 'title'; titleEl.textContent = '';
-    qsel.className = 'qsel';
-    quality.innerHTML = '<option value="-1">Auto</option>';
-    badge.className = 'badge';
-  }
-
-  function setBadge(kind, label){
-    const names = { video:'Video', hls:'HLS stream', dash:'DASH stream', audio:'Audio',
-      image:'Image', pdf:'PDF', youtube:'YouTube', vimeo:'Vimeo', dm:'Dailymotion',
-      soundcloud:'SoundCloud', embed:'Web page', invalid:'Invalid' };
-    badge.textContent = label || names[kind] || kind;
-    badge.className = 'badge on ' + kind;
-  }
-
-  function say(t){ statusEl.textContent = t || ''; }
-
-  function act(label, href, dl){
-    const a = document.createElement('a');
-    a.textContent = label; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
-    if(dl) a.download = '';
-    actions.appendChild(a);
-  }
-  function copyBtn(text){
-    const b = document.createElement('button');
-    b.textContent = 'Copy direct link';
-    b.onclick = () => navigator.clipboard.writeText(text).then(
-      () => { b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Copy direct link', 1400); },
-      () => { b.textContent = 'Copy failed'; });
-    actions.appendChild(b);
-  }
-
-  /* ---------- extraction helpers ---------- */
-
-  function abs(u, base){
-    if(!u) return null;
-    let s = u.trim().replace(/^["']|["']$/g, '').replace(/\\\//g, '/');
-    if(s.startsWith('data:')) return s;
-    try { return new URL(s, base).href; } catch { return null; }
-  }
-
-  function score(u){
-    if(/\.m3u8(\?|$)/i.test(u)) return 92;
-    if(/\.mpd(\?|$)/i.test(u)) return 90;
-    if(/\.(mp4|webm|mkv|mov|m4v)(\?|$)/i.test(u)) return 96;
-    if(/\.(mp3|m4a|aac|ogg|wav|flac)(\?|$)/i.test(u)) return 70;
-    return 40;
-  }
-
-  function extract(html, base){
-    const found = [];
-    const poster = [];
-    const add = (u, s) => { const a = abs(u, base); if(a && !/^data:image/i.test(a)) found.push({ u:a, s }); };
-
-    // meta tags
-    html.replace(/<meta\b[^>]*>/gi, tag => {
-      const p = /(?:property|name)\s*=\s*["']([^"']+)["']/i.exec(tag);
-      const c = /content\s*=\s*["']([^"']*)["']/i.exec(tag);
-      if(p && c){
-        const k = p[1].toLowerCase(), v = c[1];
-        if(k === 'og:video' || k === 'og:video:url' || k === 'og:video:secure_url' || k === 'twitter:player:stream') add(v, 100);
-        if(k === 'og:image' || k === 'twitter:image') poster.push(abs(v, base));
-        if((k === 'og:title' || k === 'twitter:title') && !titleEl.textContent){ titleEl.textContent = v; titleEl.className = 'title on'; }
-      }
-      return '';
+function raceAll(fns, total) {
+  return new Promise(res => {
+    let done = 0, fin = false;
+    const stop = setTimeout(() => { if (!fin) { fin = true; res(null); } }, total);
+    if (!fns.length) { clearTimeout(stop); return res(null); }
+    fns.forEach(f => {
+      Promise.resolve().then(f).then(v => {
+        if (fin) return;
+        if (v) { fin = true; clearTimeout(stop); res(v); }
+        else if (++done === fns.length) { fin = true; clearTimeout(stop); res(null); }
+      }).catch(() => {
+        if (++done === fns.length && !fin) { fin = true; clearTimeout(stop); res(null); }
+      });
     });
+  });
+}
 
-    // tags with src
-    let m;
-    const reV = /<video\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi;
-    while((m = reV.exec(html))) add(m[1], 95);
-    const reS = /<source\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi;
-    while((m = reS.exec(html))) add(m[1], 90);
+/* ---------- media scanning ---------- */
+const MEDIA_RE = /https?:\/\/[^\s"'<>\\)]+?\.(?:mp4|m3u8|webm|mkv|mov|m4v|mp3|m4a|wav|ogg|jpg|jpeg|png|gif|webp|pdf)(?:\?[^\s"'<>\\)]*)?/gi;
+const JUNK = /(ytimg|ggpht|gstatic|googleapis|youtube\.com\/|doubleclick|weforads|cloudflareinsights|googletagmanager|fonts\.|schema\.org)/i;
 
-    // json fields
-    const reJ = /"(?:contentUrl|videoUrl|video_url|playUrl|play_url|streamUrl|stream_url|file_url|fileUrl|file|src|url)"\s*:\s*"([^"]+)"/gi;
-    while((m = reJ.exec(html))) add(m[1], 85);
-
-    // bare urls in source
-    const reB = /https?:\/\/[^\s"'<>\\)]+?\.(?:mp4|m3u8|mpd|webm|mkv|mov|mp3|m4a)(?:\?[^\s"'<>\\)]*)?/gi;
-    while((m = reB.exec(html))) add(m[0], 60);
-
-    const t = /<title[^>]*>([^<]{1,140})<\/title>/i.exec(html);
-    if(t && !titleEl.textContent){ titleEl.textContent = t[1].trim(); titleEl.className = 'title on'; }
-
-    if(!found.length) return null;
-    found.sort((a, b) => b.s - a.s);
-    const seen = new Set();
-    const list = found.filter(x => !seen.has(x.u) && seen.add(x.u)).slice(0, 6);
-    return { best: list[0].u, list: list.map(x => x.u), poster: poster[0] || null };
+function scanMedia(text) {
+  const out = [], seen = new Set();
+  let m; MEDIA_RE.lastIndex = 0;
+  while ((m = MEDIA_RE.exec(text))) {
+    const u = m[0].replace(/\\\//g, "/").replace(/&amp;/g, "&");
+    if (JUNK.test(u) || seen.has(u)) continue;
+    seen.add(u);
+    let s = 0;
+    if (/\.(mp4|m3u8|m4v|mkv|mov)(\?|$)/i.test(u)) s += 6;
+    if (/(s3|amazonaws|cloudfront|udapi|diskwala|cdn|storage|r2\.dev)/i.test(u)) s += 4;
+    if (/thumb|poster|logo|icon|avatar|sprite/i.test(u)) s -= 3;
+    out.push({ u, s });
   }
+  return out.sort((a, b) => b.s - a.s);
+}
 
-  function deepMedia(obj){
-    let best = null, poster = null, title = null;
-    const walk = (v, key) => {
-      if(typeof v === 'string'){
-        const k = (key || '').toLowerCase();
-        if(/^https?:\/\//i.test(v)){
-          if(/\.(mp4|webm|m3u8|mpd|mkv|mov)(\?|$)/i.test(v) ||
-             /(video|stream|play|download|file|src|link)/.test(k) && /^(https?:\/\/)/i.test(v)){
-            if(!best || score(v) > score(best)) best = v;
-          }
-          if(/thumb|poster|cover|image|preview|snapshot/.test(k)) poster = poster || v;
-        }
-        if(/^(title|name|file_name|filename|originalname)$/i.test(k)) title = title || v;
-      } else if(v && typeof v === 'object'){
-        for(const k in v) walk(v[k], k);
-      }
+function pickFromJson(text) {
+  let d; try { d = JSON.parse(text); } catch { return null; }
+  const hits = scanMedia(JSON.stringify(d));
+  return hits.length ? hits[0].u : null;
+}
+
+/* ---------- classification ---------- */
+function classify(u) {
+  if (/youtu\.be|youtube\.com/i.test(u)) return "yt";
+  if (/vimeo\.com/i.test(u)) return "vimeo";
+  if (/dailymotion\.com|dai\.ly/i.test(u)) return "dm";
+  if (/soundcloud\.com/i.test(u)) return "sc";
+  if (/\.m3u8(\?|$)/i.test(u)) return "hls";
+  if (/\.mpd(\?|$)/i.test(u)) return "dash";
+  if (/\.(mp4|webm|mkv|mov|m4v|ogv)(\?|$)/i.test(u)) return "video";
+  if (/\.(mp3|m4a|wav|ogg|aac|flac)(\?|$)/i.test(u)) return "audio";
+  if (/\.(jpe?g|png|gif|webp|avif|bmp)(\?|$)/i.test(u)) return "image";
+  if (/\.pdf(\?|$)/i.test(u)) return "pdf";
+  if (/pixeldrain\.com\/u\//i.test(u)) return "pixeldrain";
+  if (/drive\.google\.com\/file\/d\//i.test(u)) return "gdrive";
+  return "page";
+}
+
+function embedSrc(u, kind) {
+  if (kind === "yt") {
+    const m = u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    const t = u.match(/[?&]t=(\d+)/);
+    return "https://www.youtube-nocookie.com/embed/" + (m ? m[1] : "") + (t ? "?start=" + t[1] : "");
+  }
+  if (kind === "vimeo") {
+    const m = u.match(/vimeo\.com\/(\d+)/);
+    return "https://player.vimeo.com/video/" + (m ? m[1] : "");
+  }
+  if (kind === "dm") {
+    const m = u.match(/(?:video\/|dai\.ly\/)([A-Za-z0-9]+)/);
+    return "https://www.dailymotion.com/embed/video/" + (m ? m[1] : "");
+  }
+  if (kind === "sc") {
+    return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(u) + "&color=%237c5cff";
+  }
+  if (kind === "gdrive") {
+    const m = u.match(/\/d\/([A-Za-z0-9_-]+)/);
+    return "https://drive.google.com/file/d/" + (m ? m[1] : "") + "/preview";
+  }
+  return u;
+}
+
+/* ---------- site resolvers ---------- */
+function diskwalaId(u) {
+  const m = u.match(/diskwala\.(?:com|app|net|link|in|site)\/(?:app|f|file|v|view|s)\/([A-Za-z0-9]{10,48})/i);
+  return m ? m[1] : null;
+}
+
+async function resolveDiskwala(u) {
+  const id = diskwalaId(u);
+  if (!id) return null;
+  const base = "https://udapi.diskwala.com/api/v1";
+  const bodies = [{ temp_id: id }, { tempId: id }, { id }, { file_id: id }, { fileId: id }, { code: id }, { slug: id }];
+  const headers = [
+    { "Content-Type": "application/json" },
+    { "Content-Type": "application/json", Appicrypt: "web" },
+    { "Content-Type": "application/json", appicrypt: "web", Origin: "https://www.diskwala.com" }
+  ];
+  const jobs = [];
+  const ep = base + "/file/temp_info";
+
+  for (const b of bodies) {
+    for (const h of headers) {
+      jobs.push(() => withTimeout(rawFetch(ep, { method: "POST", headers: h, body: JSON.stringify(b) }, 2600), 2900).then(pickFromJson));
+      jobs.push(() => withTimeout(rawFetch("https://corsproxy.io/?url=" + encodeURIComponent(ep), { method: "POST", headers: h, body: JSON.stringify(b) }, 3000), 3300).then(pickFromJson));
+    }
+  }
+  for (const p of ["/public/file/", "/file/info/", "/public/temp_info/", "/file/"]) {
+    jobs.push(() => withTimeout(rawFetch(base + p + id, {}, 1800), 2100).then(pickFromJson));
+  }
+  const hit = await raceAll(jobs, 4000);
+  return hit ? { url: hit, via: "DiskWala API" } : null;
+}
+
+async function resolvePixeldrain(u) {
+  const m = u.match(/pixeldrain\.com\/u\/([A-Za-z0-9]+)/);
+  if (!m) return null;
+  const meta = await withTimeout(rawFetch("https://pixeldrain.com/api/file/" + m[1] + "/info", {}, 2000), 2300);
+  const j = JSON.parse(meta);
+  if (j && j.name) return { url: "https://pixeldrain.com/api/file/" + m[1] + "?download", via: "PixelDrain" };
+  return null;
+}
+
+async function resolveMediafire(u) {
+  const html = await getText(u, 2600);
+  const m = html.match(/href="(https:\/\/download[^"]+\.mediafire\.com\/[^"]+)"/i);
+  return m ? { url: m[1].replace(/&amp;/g, "&"), via: "MediaFire" } : null;
+}
+
+async function resolveGofile(u) {
+  const m = u.match(/gofile\.io\/d\/([A-Za-z0-9]+)/);
+  if (!m) return null;
+  const t = await withTimeout(rawFetch("https://api.gofile.io/contents/" + m[1] + "?wt=4fd6sg89d7s6", {}, 2200), 2500);
+  const j = JSON.parse(t);
+  const kids = j && j.data && j.data.children ? Object.values(j.data.children) : [];
+  const v = kids.find(c => c.link && /video|audio|image/i.test(c.mimetype || ""));
+  return v ? { url: v.link, via: "GoFile" } : null;
+}
+
+async function scrapePage(u) {
+  const html = await getText(u, 2600);
+  const hits = scanMedia(html);
+  if (!hits.length) return null;
+  return hits[0].s >= 4 ? { url: hits[0].u, via: "Page scan" } : null;
+}
+
+function resolvePage(u) {
+  const jobs = [() => scrapePage(u)];
+  if (/diskwala\./i.test(u)) jobs.unshift(() => resolveDiskwala(u));
+  if (/pixeldrain\.com/i.test(u)) jobs.unshift(() => resolvePixeldrain(u));
+  if (/mediafire\.com/i.test(u)) jobs.unshift(() => resolveMediafire(u));
+  if (/gofile\.io/i.test(u)) jobs.unshift(() => resolveGofile(u));
+  return raceAll(jobs, 5200);
+}
+
+/* ---------- rendering ---------- */
+function clear() {
+  stage.querySelectorAll("video,audio").forEach(m => { try { m.pause(); } catch (e) {} });
+  stage.innerHTML = "";
+}
+
+function toolbar(url, via, pageUrl) {
+  const bar = document.createElement("div");
+  bar.className = "toolbar";
+  const tag = document.createElement("span");
+  tag.className = "tag";
+  tag.innerHTML = via ? "resolved via <b>" + via + "</b>" : "source";
+  bar.appendChild(tag);
+  const mk = (label, fn) => { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = label; b.onclick = fn; bar.appendChild(b); };
+  mk("Open direct", () => window.open(url, "_blank", "noopener"));
+  mk("Copy link", () => navigator.clipboard.writeText(url).then(() => mk.flash));
+  if (pageUrl) mk("Open page", () => window.open(pageUrl, "_blank", "noopener"));
+  const dl = document.createElement("a");
+  dl.className = "btn ghost"; dl.textContent = "Download"; dl.href = url; dl.download = ""; dl.target = "_blank";
+  bar.appendChild(dl);
+  return bar;
+}
+
+async function hlsPlay(video, url) {
+  if (video.canPlayType("application/vnd.apple.mpegurl")) { video.src = url; video.play().catch(() => {}); return; }
+  await new Promise((res, rej) => {
+    if (window.Hls) return res();
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js";
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+  if (!window.Hls || !Hls.isSupported()) { video.src = url; return; }
+  const hls = new Hls({ maxBufferLength: 30 });
+  hls.loadSource(url); hls.attachMedia(video);
+  hls.on(Hls.Events.MANIFEST_PARSED, (e, d) => {
+    const bar = video.closest(".panel").querySelector(".toolbar");
+    if (d.levels.length > 1) {
+      const box = document.createElement("div");
+      box.className = "levels";
+      d.levels.slice().sort((a, b) => b.height - a.height).forEach((lv, i) => {
+        const b = document.createElement("button");
+        b.textContent = (lv.height ? lv.height + "p" : Math.round(lv.bitrate / 1000) + "k");
+        b.onclick = () => {
+          hls.currentLevel = hls.levels.indexOf(lv);
+          box.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+          b.classList.add("on");
+        };
+        if (i === 0) b.classList.add("on");
+        box.appendChild(b);
+      });
+      bar.insertBefore(box, bar.firstChild);
+    }
+    video.play().catch(() => {});
+  });
+}
+
+function play(url, kind, via, pageUrl) {
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  let el;
+
+  if (kind === "image") { el = document.createElement("img"); el.className = "media"; el.src = url; }
+  else if (kind === "audio") { el = document.createElement("audio"); el.className = "audio"; el.controls = true; el.src = url; el.autoplay = true; }
+  else if (kind === "pdf") { el = document.createElement("iframe"); el.className = "frame"; el.src = url; }
+  else if (kind === "yt" || kind === "vimeo" || kind === "dm" || kind === "sc" || kind === "gdrive") {
+    el = document.createElement("iframe"); el.className = "frame"; el.src = embedSrc(url, kind);
+    el.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture"; el.allowFullscreen = true;
+  } else {
+    el = document.createElement("video");
+    el.className = "media"; el.controls = true; el.playsInline = true; el.autoplay = true;
+    el.preload = "auto";
+    if (kind === "hls") hlsPlay(el, url); else el.src = url;
+    el.onerror = () => {
+      const n = document.createElement("div");
+      n.className = "note err";
+      n.textContent = "Ye direct link browser mein load nahi hui. Neeche page kholo.";
+      panel.appendChild(n);
+      if (pageUrl) showIframe(panel, pageUrl);
     };
-    walk(obj);
-    return best ? { src: best, poster, title } : null;
   }
 
-  async function getText(url, timeout){
-    for(const p of PROXIES){
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), timeout || 9000);
-      try{
-        const r = await fetch(p(url), { credentials:'omit', signal: ctl.signal, redirect:'follow' });
-        clearTimeout(t);
-        if(!r.ok) continue;
-        const ct = (r.headers.get('content-type') || '').toLowerCase();
-        if(/^(video|audio)\//.test(ct)) return { direct:true, type:ct };
-        return { text: await r.text() };
-      }catch(e){ clearTimeout(t); }
+  panel.appendChild(el);
+  panel.appendChild(toolbar(url, via, pageUrl));
+  stage.appendChild(panel);
+  if (kind !== "image" && kind !== "pdf") el.focus && el.focus();
+}
+
+function showIframe(panel, pageUrl, note) {
+  if (!panel || panel.querySelector("iframe")) return;
+  panel.querySelectorAll(".resolve").forEach(n => n.remove());
+  const f = document.createElement("iframe");
+  f.className = "frame"; f.src = pageUrl;
+  f.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+  f.allowFullscreen = true;
+  panel.appendChild(f);
+  const n = document.createElement("div");
+  n.className = "note";
+  n.innerHTML = "<b>Page mode.</b> Direct video na mila, page khud khul gaya. " +
+    "Agar yahan video chal rahi hai to <b>Open direct</b> se full screen karo.";
+  panel.appendChild(n);
+  if (note) n.insertAdjacentHTML("beforeend", " <span>" + note + "</span>");
+}
+
+function resolvePanel(pageUrl) {
+  const panel = document.createElement("div");
+  panel.className = "panel";
+  const box = document.createElement("div");
+  box.className = "resolve";
+  box.innerHTML = '<div class="spin"></div><p>Video ka asli address nikal raha hoon… 2–3 second. Na mile to page khud khul jayega.</p>' +
+    '<div><button class="btn ghost" id="skip">Page hi kholo</button></div>';
+  panel.appendChild(box);
+  stage.appendChild(panel);
+  box.querySelector("#skip").onclick = () => showIframe(panel, pageUrl);
+  return panel;
+}
+
+function render(raw) {
+  const url = raw.trim();
+  if (!url) return;
+  const my = ++seq;
+  clear();
+  saveHist(url);
+  input.value = url;
+
+  const kind = classify(url);
+
+  if (kind !== "page") { play(url, kind, null, null); return; }
+
+  const panel = resolvePanel(url);
+  let swapped = false;
+  const timer = setTimeout(() => { if (my === seq) showIframe(panel, url); }, 2800);
+
+  resolvePage(url).then(hit => {
+    if (my !== seq) return;
+    clearTimeout(timer);
+    if (hit && hit.url && classify(hit.url) !== "page") {
+      swapped = true;
+      clear();
+      play(hit.url, classify(hit.url), hit.via, url);
+    } else if (!panel.querySelector("iframe")) {
+      showIframe(panel, url, "Koi direct media nahi mila.");
     }
-    return null;
-  }
+  }).catch(() => {
+    if (my !== seq) return;
+    clearTimeout(timer);
+    if (!swapped && !panel.querySelector("iframe")) showIframe(panel, url, "Resolve fail hua.");
+  });
+}
 
-  async function postJSON(url, body, timeout){
-    for(const p of PROXIES){
-      const ctl = new AbortController();
-      const t = setTimeout(() => ctl.abort(), timeout || 9000);
-      try{
-        const r = await fetch(p(url), {
-          method:'POST', credentials:'omit', signal: ctl.signal,
-          headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body)
-        });
-        clearTimeout(t);
-        if(!r.ok) continue;
-        const j = await r.json();
-        if(j && (j.data || j.file || j.url || j.id)) return j;
-      }catch(e){ clearTimeout(t); }
-    }
-    return null;
-  }
+/* ---------- history ---------- */
+function loadHist() {
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem(HIST) || "[]"); } catch (e) {}
+  chipsBox.innerHTML = "";
+  h.slice(0, 8).forEach(u => {
+    const c = document.createElement("button");
+    c.className = "chip"; c.textContent = u.replace(/^https?:\/\//, "");
+    c.title = u;
+    c.onclick = () => render(u);
+    chipsBox.appendChild(c);
+  });
+}
+function saveHist(u) {
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem(HIST) || "[]"); } catch (e) {}
+  h = [u].concat(h.filter(x => x !== u)).slice(0, 20);
+  try { localStorage.setItem(HIST, JSON.stringify(h)); } catch (e) {}
+  loadHist();
+}
 
-  /* ---------- site resolvers ---------- */
+/* ---------- wiring ---------- */
+$("#go").onclick = () => render(input.value);
+input.addEventListener("keydown", e => { if (e.key === "Enter") render(input.value); });
+$("#paste").onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); if (t) { input.value = t.trim(); render(input.value); } }
+  catch (e) { input.focus(); }
+};
 
-  const RESOLVERS = [
-    {
-      test: /diskwala\.com\/(?:app|f|file)\/([a-f0-9]{12,32})/i,
-      name: 'DiskWala',
-      async run(id){
-        const keys = ['id','file_id','temp_id','tempId','fileId','code','slug'];
-        for(const k of keys){
-          const j = await postJSON('https://udapi.diskwala.com/api/v1/file/temp_info', { [k]: id });
-          const f = j && deepMedia(j);
-          if(f) return f;
-        }
-        return null;
-      }
-    },
-    {
-      test: /pixeldrain\.com\/u\/([a-z0-9]+)/i,
-      name: 'Pixeldrain',
-      async run(id){ return { src: 'https://pixeldrain.com/api/file/' + id }; }
-    },
-    {
-      test: /drive\.google\.com\/(?:file\/d\/|open\?id=)([a-z0-9_-]{10,})/i,
-      name: 'Google Drive',
-      async run(id){ return { src: 'https://drive.google.com/uc?export=download&id=' + id }; }
-    },
-    {
-      test: /mediafire\.com\/(?:file|file_premium)\/([a-z0-9]+)/i,
-      name: 'MediaFire',
-      async run(id, url){
-        const r = await getText(url);
-        if(r && r.text){
-          const m = /href="(https:\/\/download[^"]+)"/i.exec(r.text);
-          if(m) return { src: m[1] };
-        }
-        return null;
-      }
-    },
-    {
-      test: /(?:gofile\.io\/d\/)([a-z0-9-]+)/i,
-      name: 'GoFile',
-      async run(){ return null; }
-    }
-  ];
-
-  /* ---------- players ---------- */
-
-  function makeVideo(src, kind, poster){
-    const v = document.createElement('video');
-    v.controls = true; v.autoplay = true; v.playsInline = true; v.preload = 'metadata';
-    if(poster) v.poster = poster;
-    stage.appendChild(v);
-
-    if(kind === 'hls'){
-      if(window.Hls && Hls.isSupported()){
-        hls = new Hls({ enableWorker:true, lowLatencyMode:true, maxBufferLength:40 });
-        hls.loadSource(src); hls.attachMedia(v);
-        hls.on(Hls.Events.MANIFEST_PARSED, (_, d) => {
-          if(d.levels.length > 1){
-            qsel.className = 'qsel on';
-            d.levels.forEach((lv, i) => {
-              const o = document.createElement('option');
-              o.value = i;
-              o.textContent = lv.height ? lv.height + 'p' : Math.round(lv.bitrate / 1000) + 'k';
-              quality.appendChild(o);
-            });
-          }
-          v.play().catch(() => {});
-        });
-        hls.on(Hls.Events.ERROR, (_, d) => { if(d.fatal) proxyRetry(v, src); });
-      } else if(v.canPlayType('application/vnd.apple.mpegurl')){
-        v.src = src; v.play().catch(() => {});
-      } else { proxyRetry(v, src); }
-    } else if(kind === 'dash'){
-      if(window.dashjs){ dash = dashjs.MediaPlayer().create(); dash.initialize(v, src, true); }
-      else v.src = src;
-    } else {
-      v.src = src;
-    }
-
-    let tried = false;
-    v.addEventListener('error', () => {
-      if(tried) return;
-      tried = true;
-      proxyRetry(v, src);
-    });
-    v.addEventListener('playing', () => say(''));
-    return v;
-  }
-
-  function proxyRetry(v, src){
-    if(!v.dataset.px){
-      v.dataset.px = '1';
-      say('Direct nahi chala — proxy se try kar raha hun…');
-      v.src = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(src);
-      v.play().catch(() => {});
-    } else {
-      say('Video nahi chali. Neeche se original page khol lo.');
-    }
-  }
-
-  function showEmbed(url, msg, poster){
-    setBadge('embed');
-    const f = document.createElement('iframe');
-    f.src = url; f.allow = 'fullscreen; encrypted-media; picture-in-picture; autoplay';
-    f.referrerPolicy = 'no-referrer';
-    stage.appendChild(f);
-    if(poster){
-      const i = document.createElement('img');
-      i.src = poster; i.style.display = 'none';
-    }
-    note.className = 'note on';
-    note.innerHTML = '<b>' + msg + '</b> Ye page embed hona allow nahi karta, isliye page dikh raha hai. Neeche "Open original page" se kholo.';
-    act('Open original page ↗', url);
-  }
-
-  /* ---------- main render ---------- */
-
-  async function render(url){
-    const my = ++seq;
-    reset();
-    say('');
-
-    let u;
-    try { u = new URL(url); } catch { setBadge('invalid'); badge.className = 'badge on invalid';
-      stage.innerHTML = '<div class="empty">URL sahi nahi lag raha.</div>'; return; }
-    if(!/^https?:$/.test(u.protocol)){ setBadge('invalid'); return; }
-
-    const host = u.hostname.replace(/^www\./, '');
-    const e = ext(u.pathname);
-
-    // 1. direct media
-    if(e === 'm3u8'){ setBadge('hls'); makeVideo(url, 'hls'); act('Open ↗', url); return; }
-    if(e === 'mpd'){ setBadge('dash'); makeVideo(url, 'dash'); act('Open ↗', url); return; }
-    if(VID.includes(e)){ setBadge('video'); makeVideo(url, 'video'); act('Open ↗', url); act('Download', url, true); copyBtn(url); return; }
-    if(AUD.includes(e)){ setBadge('audio'); const a = document.createElement('audio'); a.controls = true; a.autoplay = true; a.src = url; stage.appendChild(a); act('Download', url, true); return; }
-    if(IMG.includes(e)){ setBadge('image'); const i = document.createElement('img'); i.src = url; stage.appendChild(i); act('Open ↗', url); return; }
-    if(e === 'pdf'){ setBadge('pdf'); const f = document.createElement('iframe'); f.className = 'pdf'; f.src = url; stage.appendChild(f); return; }
-
-    // 2. platform players
-    const yt = (() => {
-      if(!/(^|\.)youtube\.com$|^youtu\.be$|(^|\.)youtube-nocookie\.com$/.test(host)) return '';
-      if(host === 'youtu.be') return u.pathname.split('/')[1] || '';
-      if(u.pathname.startsWith('/shorts/') || u.pathname.startsWith('/embed/') || u.pathname.startsWith('/live/')) return u.pathname.split('/')[2] || '';
-      return u.searchParams.get('v') || '';
-    })();
-    if(yt){
-      setBadge('youtube');
-      const st = /^\d+$/.test(u.searchParams.get('t') || '') ? '&start=' + u.searchParams.get('t') : '';
-      const f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + yt + '?rel=0&modestbranding=1&playsinline=1&autoplay=1' + st;
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen';
-      f.allowFullscreen = true; f.referrerPolicy = 'no-referrer';
-      stage.appendChild(f);
-      act('YouTube par kholo ↗', url); copyBtn(url);
-      fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url))
-        .then(r => r.ok ? r.json() : null)
-        .then(j => { if(j && j.title){ titleEl.textContent = j.title; titleEl.className = 'title on'; } }).catch(() => {});
-      return;
-    }
-    if(/vimeo\.com$/.test(host)){
-      const id = (u.pathname.match(/(\d{5,})/) || [])[1];
-      if(id){
-        setBadge('vimeo');
-        const f = document.createElement('iframe');
-        f.src = 'https://player.vimeo.com/video/' + id + '?autoplay=1';
-        f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-        stage.appendChild(f); act('Vimeo par kholo ↗', url); return;
-      }
-    }
-    if(/dailymotion\.com$|^dai\.ly$/.test(host)){
-      const id = (u.pathname.match(/([a-z0-9]{5,})/i) || [])[1];
-      if(id){
-        setBadge('dm');
-        const f = document.createElement('iframe');
-        f.src = 'https://www.dailymotion.com/embed/video/' + id + '?autoplay=1';
-        f.allow = 'autoplay; fullscreen; picture-in-picture'; f.allowFullscreen = true;
-        stage.appendChild(f); act('Dailymotion par kholo ↗', url); return;
-      }
-    }
-    if(/soundcloud\.com$/.test(host)){
-      setBadge('soundcloud');
-      const f = document.createElement('iframe');
-      f.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(url) + '&auto_play=true';
-      stage.appendChild(f); act('SoundCloud par kholo ↗', url); return;
-    }
-
-    // 3. resolve: known sites first
-    stage.innerHTML = '<div class="empty">Video dhoondh raha hun…</div>';
-    loadBtn.disabled = true;
-
-    for(const r of RESOLVERS){
-      const m = r.test.exec(url);
-      if(!m) continue;
-      say(r.name + ' se video nikaal raha hun…');
-      try{
-        const res = await r.run(m[1], url);
-        if(my !== seq) return;
-        if(res && res.src){
-          reset();
-          setBadge('video', 'Resolved');
-          if(res.title){ titleEl.textContent = res.title; titleEl.className = 'title on'; }
-          makeVideo(res.src, /\.m3u8(\?|$)/i.test(res.src) ? 'hls' : 'video', res.poster);
-          act('Open original page ↗', url); act('Direct link ↗', res.src); copyBtn(res.src);
-          loadBtn.disabled = false;
-          return;
-        }
-      }catch(err){}
-    }
-
-    // 4. generic page scrape
-    say('Page ke andar se media dhoondh raha hun…');
-    const g = await getText(url, 12000);
-    if(my !== seq) return;
-
-    if(g && g.direct){
-      reset();
-      const k = g.type.startsWith('audio') ? 'audio' : 'video';
-      setBadge(k);
-      if(k === 'video') makeVideo(url, 'video'); else { const a = document.createElement('audio'); a.controls = true; a.autoplay = true; a.src = url; stage.appendChild(a); }
-      act('Open ↗', url); loadBtn.disabled = false;
-      return;
-    }
-
-    if(g && g.text){
-      const found = extract(g.text, url);
-      if(found){
-        reset();
-        setBadge('video', 'Resolved');
-        makeVideo(found.best, /\.m3u8(\?|$)/i.test(found.best) ? 'hls' : 'video', found.poster);
-        act('Open original page ↗', url);
-        act('Direct link ↗', found.best);
-        copyBtn(found.best);
-        if(found.list.length > 1){
-          const other = found.list.slice(1, 4);
-          other.forEach((s, i) => {
-            const b = document.createElement('button');
-            b.textContent = 'Alt source ' + (i + 1);
-            b.onclick = () => { reset(); setBadge('video', 'Alt source'); makeVideo(s, /\.m3u8(\?|$)/i.test(s) ? 'hls' : 'video'); act('Open original page ↗', url); };
-            actions.appendChild(b);
-          });
-        }
-        say('');
-        loadBtn.disabled = false;
-        return;
-      }
-    }
-
-    // 5. fallback: iframe
-    if(my !== seq) return;
-    reset();
-    showEmbed(url, 'Direct video link nahi mila.');
-    say('');
-    loadBtn.disabled = false;
-  }
-
-  /* ---------- history & wiring ---------- */
-
-  function push(url){
-    let l = [];
-    try { l = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch(e){}
-    l = [url, ...l.filter(x => x !== url)].slice(0, 12);
-    localStorage.setItem(HKEY, JSON.stringify(l));
-    draw();
-  }
-  function draw(){
-    let l = [];
-    try { l = JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch(e){}
-    const box = $('hist'), wrap = $('histWrap');
-    box.innerHTML = '';
-    if(!l.length){ wrap.style.display = 'none'; return; }
-    wrap.style.display = 'block';
-    l.forEach(u => {
-      const c = document.createElement('div');
-      c.className = 'chip'; c.textContent = u; c.title = u;
-      c.onclick = () => { input.value = u; go(); };
-      box.appendChild(c);
-    });
-  }
-
-  function go(){
-    const url = normalize(input.value);
-    if(!url) return;
-    input.value = url;
-    render(url);
-    push(url);
-    window.scrollTo({ top:0, behavior:'smooth' });
-  }
-
-  loadBtn.onclick = go;
-  $('clear').onclick = () => { seq++; loadBtn.disabled = false; input.value = ''; reset(); say(''); input.focus(); };
-  input.addEventListener('keydown', ev => { if(ev.key === 'Enter') go(); });
-  input.addEventListener('paste', () => setTimeout(() => { if(input.value.trim().length > 6) go(); }, 60));
-  quality.addEventListener('change', () => { if(hls) hls.currentLevel = parseInt(quality.value, 10); });
-  window.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('clear').click(); });
-
-  draw();
-  input.focus();
-})();
+const q = new URLSearchParams(location.search).get("u");
+loadHist();
+if (q) render(q);
 </script>
 </body>
 </html>
