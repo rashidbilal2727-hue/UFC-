@@ -117,7 +117,6 @@ h3.sec{font-size:17px;padding:14px 16px 0;margin:0}
 #plBot button:active,#plBot .nx:active{transform:scale(.95)}
 #plHint{flex:0 0 auto;font-size:11.5px;color:#9aa1b2;padding:0 5px;white-space:nowrap}
 #plAud,#plSubLang{box-shadow:inset 0 0 0 1px rgba(255,59,48,.6),inset 0 1px 0 rgba(255,255,255,.22);font-weight:800}
-#plAud.nol{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),inset 0 1px 0 rgba(255,255,255,.22)}
 body.fs #plTop,body.fs #plBot{display:none!important}
 body.fs #stage{margin:0;border:0;border-radius:0}
 body.fs #fsFloat{right:12px;bottom:12px;width:44px;height:44px;font-size:15px;opacity:.9}
@@ -171,15 +170,10 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 <link rel="preconnect" href="https://v3-cinemeta.strem.io" crossorigin>
 <link rel="preconnect" href="https://bingeapi.st">
 <link rel="preconnect" href="https://api.themoviedb.org">
+<link rel="dns-prefetch" href="https://vidbinge.dev">
+<link rel="dns-prefetch" href="https://vidlink.pro">
 <link rel="dns-prefetch" href="https://vidsrc.sh">
 <link rel="dns-prefetch" href="https://vidfast.pro">
-<link rel="dns-prefetch" href="https://vidlink.pro">
-<link rel="dns-prefetch" href="https://vidbinge.dev">
-<link rel="dns-prefetch" href="https://embed.su">
-<link rel="dns-prefetch" href="https://vidsrc.pro">
-<link rel="dns-prefetch" href="https://vidcore.org">
-<link rel="dns-prefetch" href="https://embedwave.cc">
-<link rel="dns-prefetch" href="https://vixsrc.to">
 </head>
 <body>
 
@@ -310,25 +304,34 @@ const state={
   healthy:false, fails:0, mode:"play", frame:null, token:0, blk:{}, liveWhen:"live", liveSport:"all"
 };
 
-/* ---------- languages ---------- */
 const IN_LANGS=["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as"];
 const WORLD_LANGS=["en","es","fr","de","it","pt","ru","ar","tr","id","ja","ko","zh","th","vi","nl","pl","uk","fa","he","el","ro","cs","hu","sv","da","fi","no","sw"];
 const ALL_LANGS=IN_LANGS.concat(WORLD_LANGS);
 const FALLBACK=IN_LANGS.concat(["en","es","fr","de","ru","ar","tr","id","ja","ko","zh","pt","it"]);
 
-/* ---------- helpers for URL params ---------- */
-const QP=v=>!v||v==="auto"?"":(v==="2160"?"2160":v);            /* quality */
+const QP=v=>!v||v==="auto"?"":v;
 const SUB3={hin:"hin",eng:"eng",tam:"tam",tel:"tel",mal:"mal",ben:"ben",mar:"mar",spa:"spa",fra:"fra",deu:"deu",ara:"ara"};
 const s3=v=>SUB3[v]||v||"";
 const LAN=v=>!v||v==="original"?"en":v;
 
 /* ---------- servers ----------
-   har server ke saamne wahi settings jaati hain jo Binge ke player me hoti hain:
-   quality, audio language, subtitle, title/poster off.                       */
+   sirf wahi jo chalte hain AUR jinke apne player me audio/CC/gear menu hai.
+   har server ko language + quality + sub param milta hai.               */
 const SRV=[
- {id:"binge",name:"Binge",need:"imdb",langs:0,msg:true,
+ {id:"binge",name:"Binge",need:"imdb",langs:ALL_LANGS,msg:true,
   u:(c,l)=>"https://bingeapi.st/embed/"+(c.t==="movie"?"movie/"+c.id:"tv/"+c.id+"/"+c.s+"/"+c.e)
-    +"?autoplay=1&theme=dark&title=0&episodes=0"+(QP(c.q)?"&quality="+QP(c.q):"")+(c.sub&&c.sub!=="off"?"&sub_lang="+c.sub:"")},
+    +"?autoplay=1&theme=dark&title=0&episodes=0&lang="+LAN(l)+"&audio="+LAN(l)
+    +(QP(c.q)?"&quality="+QP(c.q):"")+(c.sub&&c.sub!=="off"?"&sub_lang="+c.sub:"")},
+
+ {id:"vidbinge",name:"VidBinge",need:"tmdb",langs:ALL_LANGS,
+  u:(c,l)=>"https://vidbinge.dev/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
+    +"?autoplay=true&lang="+LAN(l)+"&audio="+LAN(l)+(c.sub&&c.sub!=="off"?"&sub="+s3(c.sub):"")
+    +(QP(c.q)?"&quality="+QP(c.q):"")},
+
+ {id:"vidlink",name:"VidLink",need:"tmdb",langs:ALL_LANGS,
+  u:(c,l)=>"https://vidlink.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
+    +"?autoplay=true&lang="+LAN(l)+"&audio="+LAN(l)+"&title=false&poster=false"
+    +(c.sub&&c.sub!=="off"?"&sub="+s3(c.sub):"")+(c.pos>5?"&startAt="+Math.floor(c.pos):"")},
 
  {id:"vidsrc",name:"VidSrc",need:"imdb",langs:ALL_LANGS,
   u:(c,l)=>"https://vidsrc.sh/embed/"+(c.t==="movie"?"movie/"+c.id:"tv/"+c.id+"/"+c.s+"/"+c.e)
@@ -339,46 +342,7 @@ const SRV=[
     +"?autoPlay=true&lang="+LAN(l)+"&audio="+LAN(l)+"&title=false&poster=false"
     +(c.sub&&c.sub!=="off"?"&sub_lang="+c.sub:"")
     +(QP(c.q)?"&quality="+(QP(c.q)==="2160"?"4k":QP(c.q)+"p"):"")
-    +(c.pos>5?"&startAt="+Math.floor(c.pos):"")},
-
- {id:"vidbinge",name:"VidBinge",need:"tmdb",langs:ALL_LANGS,
-  u:(c,l)=>"https://vidbinge.dev/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?autoplay=true&lang="+LAN(l)+(c.sub&&c.sub!=="off"?"&sub="+s3(c.sub):"")+(QP(c.q)?"&quality="+QP(c.q):"")},
-
- {id:"vidlink",name:"VidLink",need:"tmdb",langs:ALL_LANGS,
-  u:(c,l)=>"https://vidlink.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?autoplay=true&lang="+LAN(l)+"&title=false&poster=false"
-    +(c.sub&&c.sub!=="off"?"&sub="+s3(c.sub):"")
-    +(c.pos>5?"&startAt="+Math.floor(c.pos):"")},
-
- {id:"vidsrcpro",name:"VidSrc Pro",need:"tmdb",langs:ALL_LANGS,
-  u:(c,l)=>"https://vidsrc.pro/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?autoplay=1&ds_lang="+LAN(l)+(c.sub&&c.sub!=="off"?"&ds_sub="+s3(c.sub):"")},
-
- {id:"embedsu",name:"EmbedSU",need:"tmdb",langs:["hi","en","ta","te","ml"],
-  u:(c,l)=>"https://embed.su/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)},
-
- {id:"vidcore",name:"VidCore",need:"tmdb",langs:IN_LANGS.concat(["en","es","fr","de","it","pt","ru","ar"]),
-  u:(c,l)=>"https://vidcore.org/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?autoplay=1&lang="+LAN(l)+(QP(c.q)?"&quality="+QP(c.q):"")},
-
- {id:"embedwave",name:"EmbedWave",need:"tmdb",langs:IN_LANGS.concat(["en","es","fr","de","it","pt","ru","ar"]),
-  u:(c,l)=>"https://embedwave.cc/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?lang="+LAN(l)},
-
- {id:"vixsrc",name:"VixSrc HD",need:"tmdb",langs:["en","it","es","fr","de"],
-  resolve:async c=>{
-    const lang=LAN(c.l);
-    const path=c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e;
-    try{
-      const r=await fetchT("https://vixsrc.to/api/"+path+"?lang="+lang,7000);
-      if(r.ok){const d=await r.json();if(d&&d.src)return "https://vixsrc.to"+d.src}
-    }catch(e){}
-    return "https://vixsrc.to/"+path+"?lang="+lang;
-  }},
-
- {id:"vidnest",name:"VidNest",need:"imdb",langs:0,
-  u:(c,l)=>"https://vidnest.fun/"+(c.t==="movie"?"movie/"+c.id:"tv/"+c.id+"/"+c.s+"/"+c.e)}
+    +(c.pos>5?"&startAt="+Math.floor(c.pos):"")}
 ];
 
 const canLang=(s,l)=>!l||l==="original"||(!!s.langs&&s.langs.indexOf(l)>=0);
@@ -396,7 +360,7 @@ const ph=(w,h)=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http:
 let toastT;
 function toast(msg){
   const t=$("#toast");t.textContent=msg;t.classList.add("on");
-  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);
+  clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3000);
 }
 
 function fetchT(url,ms){
@@ -732,6 +696,7 @@ function play(type,id,s,e){
   state.item=it||{id,name,poster:(state.prog[id]||{}).poster};
   state.s=s;state.e=e;state.touched=false;state.fails=0;state.healthy=false;
   state.mode="play";
+  state.blk={};                       /* har baar Binge se fresh shuru */
   state.qual=state.set.qual;
   state.aud=defaultAudio(state.orig);
   state.sub=state.set.sub||"off";
@@ -767,20 +732,11 @@ function fillSelects(){
   const a=$("#plAud");a.innerHTML="";
   (state.audioList.length?state.audioList:buildAudio(state.orig)).forEach(o=>a.add(new Option(o.label+(o.orig?" \u2022 original":""),o.v)));
   a.value=state.aud;
-  a.classList.toggle("nol",!canLang(SRV[state.srv],state.aud));
+  /* audio badla -> USI server pe language bhej ke reload. server nahi badalta. */
   a.onchange=()=>{
     state.aud=a.value;state.touched=true;state.fails=0;
-    if(!canLang(SRV[state.srv],state.aud)){
-      const t=srvOrder().find(i=>canLang(SRV[i],state.aud));
-      if(t!=null){
-        state.srv=t;$("#plSrv").value=t;
-        toast(audLabel(state.aud)+" ke liye "+SRV[t].name+" pe switch kiya");
-      }else{
-        toast("Is bhasha me koi server nahi \u2014 original chalega");
-      }
-    }
-    a.classList.toggle("nol",!canLang(SRV[state.srv],state.aud));
     $("#plSub").textContent=(state.playType==="series"?("S"+state.s+" E"+state.e+" \u00b7 "):"")+"\uD83D\uDD0A "+audLabel(state.aud);
+    toast(audLabel(state.aud)+" bheja \u2014 na aaye to player ke \u2699 menu se track chuno");
     mount();
   };
 
@@ -874,7 +830,7 @@ async function mount(){
   };
   st.insertBefore(f,$("#fsFloat"));
   state.frame=f;
-  $("#plHint").textContent="Audio: "+audLabel(state.aud)+" \u00b7 "+s.name;
+  $("#plHint").textContent="Audio: "+audLabel(state.aud)+" \u00b7 "+s.name+" \u00b7 \u2699 se bhi badlo";
   state.posTimer=setInterval(()=>{if(!document.hidden)state.pos++},1000);
 }
 
@@ -900,8 +856,7 @@ function advance(auto){
     state.srv=next;
   }
   $("#plSrv").value=state.srv;
-  $("#plAud").classList.toggle("nol",!canLang(SRV[state.srv],state.aud));
-  $("#plHint").textContent="Server: "+SRV[state.srv].name+(canLang(SRV[state.srv],state.aud)?"":" (audio original)");
+  $("#plHint").textContent="Server: "+SRV[state.srv].name;
   mount();
 }
 
