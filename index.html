@@ -163,7 +163,6 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .upg .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .upg .ph .playic{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;color:#fff;text-shadow:0 2px 10px #000}
 .upg .t{font-size:11px;color:#ccd2de;margin-top:5px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-/* --- player control sheet --- */
 #ctl{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:flex-end}
 #ctl .in{width:100%;max-height:74vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:14px 14px calc(20px + env(safe-area-inset-bottom))}
 #ctlTabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
@@ -174,6 +173,7 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 #ctlList button{display:flex;align-items:center;gap:10px;padding:13px;border-radius:14px;font-size:13.5px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--stroke2);text-align:left}
 #ctlList button.on{background:rgba(255,59,48,.18);border-color:rgba(255,59,48,.55)}
 #ctlList .tick{margin-left:auto;font-size:13px;color:var(--red2)}
+#ctlList .hint{font-size:10.5px;color:#9aa1b2;font-weight:600;margin-left:auto}
 </style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#05060a">
@@ -286,9 +286,9 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 
 <script>
 "use strict";
-/* ============ APNI TMDB V3 KEY YAHAN (code me bake ho jayegi) ============ */
+/* ============ APNI TMDB V3 KEY YAHAN ============ */
 const TMDB_KEY = "";
-/* ========================================================================= */
+/* ================================================ */
 
 const API="https://v3-cinemeta.strem.io";
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -307,24 +307,29 @@ const IN_LANGS=["hi","ta","te","ml","kn","bn","mr","pa","gu","ur","or","as"];
 const WORLD_LANGS=["en","es","fr","de","it","pt","ru","ar","tr","id","ja","ko","zh","th","vi","nl","pl","uk","fa","he","el","ro","cs","hu","sv","da","fi","no","sw"];
 const FALLBACK=IN_LANGS.concat(["en","es","fr","de","ru","ar","tr","id","ja","ko","zh","pt","it"]);
 
-/* language -> player ka audio param */
 const AUDIO_PARAM={hi:"hindi",ta:"tamil",te:"telugu",ml:"malayalam",kn:"kannada",bn:"bengali",mr:"marathi",
  pa:"punjabi",gu:"gujarati",ur:"urdu",or:"oriya",as:"assamese",en:"en",es:"spanish",fr:"french",de:"german",
  it:"italian",pt:"portuguese",ru:"russian",ar:"arabic",tr:"turkish",id:"indonesian",ja:"japanese",ko:"korean",
  zh:"chinese",th:"thai",vi:"vietnamese",nl:"dutch",pl:"polish",uk:"ukrainian",fa:"persian",he:"hebrew",sw:"swahili"};
 
-/* ---------- sources ---------- */
+/* ---------- sources ----------
+   netmirror = dubbed prints (Hindi/Indian) -> default
+   vidbolt   = multi-audio tracks, humare control me
+   vidsrc    = fallback                                    */
 const SRV=[
- {id:"vidbolt",name:"F Society Player",need:"tmdb",audio:true,
+ {id:"nm",name:"NetMirror (dubbed)",need:"tmdb",langs:IN_LANGS.concat(["en"]),
+  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?p=netmirror"},
+
+ {id:"vidbolt",name:"F Society Player",need:"tmdb",langs:IN_LANGS.concat(WORLD_LANGS),
   u:c=>"https://vidbolt.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
     +"?theme=e50914&autoPlay=true&title=false&poster=false&mobileSheets=true&landscape=true&hideServer=true"
     +(c.aud&&c.aud!=="original"?"&audio="+(AUDIO_PARAM[c.aud]||c.aud):"")
     +(c.pos>5?"&startAt="+Math.floor(c.pos):"")},
- {id:"nm",name:"NetMirror (dubbed)",need:"tmdb",audio:false,
-  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?p=netmirror"},
- {id:"vs",name:"VidSrc Backup",need:"tmdb",audio:false,
+
+ {id:"vs",name:"VidSrc",need:"tmdb",langs:ALL_LANGS_(),
   u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)}
 ];
+function ALL_LANGS_(){return IN_LANGS.concat(WORLD_LANGS)}
 
 const SUBL=[["off","Off"],["hin","Hindi"],["eng","English"],["tam","Tamil"],["tel","Telugu"],["mal","Malayalam"],["ben","Bengali"],["mar","Marathi"],["spa","Spanish"],["fra","French"],["deu","German"],["ara","Arabic"]];
 const LNAME={hi:"\u0939\u093f\u0928\u094d\u0926\u0940",en:"English",ta:"\u0ba4\u0bae\u0bbf\u0bb4\u0bcd",te:"\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41",ml:"\u0d2e\u0d32\u0d2f\u0d3e\u0d32\u0d02",kn:"\u0c95\u0ca8\u0ccd\u0ca8\u0ca1",bn:"\u09ac\u09be\u0982\u09b2\u09be",mr:"\u092e\u0930\u093e\u0920\u0940",pa:"\u0a2a\u0a70\u0a1c\u0a3e\u0a2c\u0a40",ur:"\u0627\u0631\u062f\u0648",gu:"\u0a97\u0ac1\u0a9c\u0ab0\u0abe\u0aa4\u0ac0",or:"\u0b13\u0b21\u0b3c\u0b3f\u0b06",as:"\u0985\u09b8\u09ae\u09c0\u09af\u09bc\u09be",es:"Espa\u00f1ol",fr:"Fran\u00e7ais",de:"Deutsch",it:"Italiano",pt:"Portugu\u00eas",ru:"\u0420\u0443\u0441\u0441\u043a\u0438\u0439",ja:"\u65e5\u672c\u8a9e",ko:"\ud55c\uad6d\uc5b4",zh:"\u4e2d\u6587",ar:"\u0627\u0644\u0639\u0631\u0628\u064a\u0629",tr:"T\u00fcrk\u00e7e",id:"Bahasa",th:"\u0e44\u0e17\u0e22",vi:"Ti\u1ebfng Vi\u1ec7t",nl:"Nederlands",pl:"Polski",uk:"\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430",fa:"\u0641\u0627\u0631\u0633\u06cc",he:"\u05e2\u05d1\u05e8\u05d9\u05ea",el:"\u0395\u03bb\u03bb\u03b7\u03bd\u03b9\u03ba\u03ac",ro:"Rom\u00e2n\u0103",cs:"\u010ce\u0161tina",hu:"Magyar",sv:"Svenska",da:"Dansk",fi:"Suomi",no:"Norsk",sw:"Kiswahili"};
@@ -336,7 +341,7 @@ const img=(u)=>u||"data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="htt
 const ph=(w,h)=>'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><rect width="100%" height="100%" fill="#171a22"/></svg>');
 
 let toastT;
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3000)}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3200)}
 
 function fetchT(url,ms){
   const ctrl=new AbortController();
@@ -359,7 +364,6 @@ async function catalog(type,cat,extra){
 }
 const meta=(t,id)=>jget(API+"/meta/"+(t||"movie")+"/"+id+".json").then(d=>d.meta||null);
 
-/* imdb -> tmdb + original language */
 const ID_CACHE=LS.get("fs_ids",{});
 async function resolveIds(imdb){
   if(ID_CACHE[imdb])return ID_CACHE[imdb];
@@ -418,9 +422,14 @@ function buildAudio(orig,dubs){
 const defaultAudio=orig=>{const s=state.set.aud;if(s==="orig")return orig||"original";if(s&&s!=="auto")return s;return orig||"original"};
 const audLabel=v=>{if(!v||v==="original")return "Original";const o=state.audioList.find(x=>x.v===v);return o?o.label:(LNAME[v]||v.toUpperCase())};
 const srvOk=s=>(s.need!=="tmdb"||!!state.tmdb);
+const canLang=(s,l)=>!l||l==="original"||(!!s.langs&&s.langs.indexOf(l)>=0);
 const order=()=>SRV.map((x,i)=>i).filter(i=>srvOk(SRV[i])).sort((a,b)=>(state.blk[SRV[a].id]?1:0)-(state.blk[SRV[b].id]?1:0));
+function pickSrv(){
+  const o=order();
+  const cap=o.find(i=>canLang(SRV[i],state.aud));
+  return cap!=null?cap:o[0];
+}
 
-/* ---------- navigation ---------- */
 function go(v){
   state.view=v;window.onscroll=null;
   document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
@@ -648,7 +657,7 @@ function play(type,id,s,e){
   state.sub=state.set.sub||"off";
   const saved=state.prog[id];
   state.pos=(saved&&saved.s===s&&saved.e===e&&saved.pos)?saved.pos:0;
-  state.srv=order().find(i=>SRV[i].audio)??0;
+  state.srv=pickSrv();
   state.playId=id;state.playType=type;
 
   $("#pl").classList.remove("hidden");
@@ -661,9 +670,7 @@ function play(type,id,s,e){
   history.pushState({pl:1},"");
 }
 
-function ctx(){
-  return {t:state.playType,tmdb:state.tmdb,s:state.s,e:state.e,aud:state.aud,sub:state.sub,pos:state.pos};
-}
+function ctx(){return {t:state.playType,tmdb:state.tmdb,s:state.s,e:state.e,aud:state.aud,sub:state.sub,pos:state.pos}}
 function curUrl(){const s=SRV[state.srv];return s.u? s.u(ctx()):""}
 
 function arm(ms){clearTimeout(state.loadTimer);state.loadTimer=setTimeout(onStuck,ms||11000)}
@@ -673,20 +680,18 @@ function markHealthy(){
   clearTimeout(state.loadTimer);$("#plLoad").classList.add("off");
 }
 
-/* VidBolt se aane wale messages */
 window.addEventListener("message",ev=>{
   const d=ev.data;
   if(!d||typeof d!=="object")return;
   if(d.type==="ready"||d.type==="play")markHealthy();
   if(d.type==="timeupdate"&&typeof d.time==="number"){state.pos=Math.floor(d.time);markHealthy()}
-  if(d.type==="ended"&&state.playType==="series"){toast("Episode khatam \u2014 Next dabao")}
   if(d.type==="mobile-panel"&&Array.isArray(d.options)){state.trackOpts=d.options;openCtl(d.initialGroup)}
 });
 
 async function mount(){
   clearTimeout(state.loadTimer);clearInterval(state.posTimer);state.healthy=false;
   $("#plStuck").classList.add("hidden");
-  const my=++state.token;
+  state.token++;
   const s=SRV[state.srv];
   const st=$("#stage");
   st.querySelectorAll("iframe").forEach(f=>f.remove());
@@ -699,7 +704,7 @@ async function mount(){
   f.setAttribute("allow","autoplay; encrypted-media; fullscreen; picture-in-picture");
   f.setAttribute("referrerpolicy","no-referrer");
   f.src=curUrl();
-  f.onload=()=>{if(!state.healthy){$("#plHint").textContent="Chal raha hai? warna Next"}};
+  f.onload=()=>{if(!state.healthy)$("#plHint").textContent="Chal raha hai? warna Next" };
   st.insertBefore(f,$("#fsFloat"));
   state.frame=f;
   $("#plHint").textContent="Audio: "+audLabel(state.aud)+" \u00b7 "+s.name;
@@ -710,11 +715,13 @@ function advance(auto){
   clearTimeout(state.loadTimer);
   const cur=SRV[state.srv];if(cur)state.blk[cur.id]=true;
   const avail=order().filter(i=>i!==state.srv);
-  if(!avail.length){
+  let next=avail.find(i=>canLang(SRV[i],state.aud));
+  if(next==null)next=avail[0];
+  if(next==null){
     state.fails++;
     if(auto&&state.fails>2){showStuck();return}
-    state.blk={};state.srv=0;
-  }else state.srv=avail[0];
+    state.blk={};state.srv=pickSrv();
+  }else state.srv=next;
   mount();
 }
 function showStuck(){clearTimeout(state.loadTimer);$("#plStuck").classList.remove("hidden");$("#plLoad").classList.add("off")}
@@ -754,23 +761,22 @@ $("#fsFloat").onclick=async()=>{
 };
 document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)document.body.classList.remove("fs","rot")});
 
-/* ---------------- our control sheet ---------------- */
+/* ---------------- control sheet ---------------- */
 let ctlTab="Audio";
 function openCtl(group){
+  if(group)ctlTab=group;
   $("#ctl").classList.remove("hidden");
-  const tabs=$("#ctlTabs"),list=$("#ctlList");
+  const tabs=$("#ctlTabs");
   const groups=[];
-  if(state.trackOpts){
-    state.trackOpts.forEach(o=>{if(o.group&&!groups.includes(o.group))groups.push(o.group)});
-  }
+  if(state.trackOpts)state.trackOpts.forEach(o=>{if(o.group&&!groups.includes(o.group))groups.push(o.group)});
   const base=groups.length?groups:["Audio","Subtitles","Source"];
   tabs.innerHTML="";
   base.forEach(g=>{
-    const b=el("button",g===ctlTab||(!ctlTab&&g===base[0])?"on":"",g);
+    const b=el("button",g===ctlTab?"on":"",g);
     b.onclick=()=>{ctlTab=g;paintCtl()};
     tabs.appendChild(b);
   });
-  if(!ctlTab||!base.includes(ctlTab))ctlTab=base[0];
+  if(!base.includes(ctlTab))ctlTab=base[0];
   paintCtl();
 }
 function paintCtl(){
@@ -783,7 +789,6 @@ function paintCtl(){
       if(o.selected)b.appendChild(el("span","tick","\u2713"));
       b.onclick=()=>{
         post({type:"mobile-option",option:o.option,value:o.value});
-        if(o.option==="audio"){state.aud=String(o.label||"").toLowerCase();$("#audTxt").textContent=o.label}
         toast(o.label+" lagaya");
         $("#ctl").classList.add("hidden");
       };
@@ -792,37 +797,48 @@ function paintCtl(){
     return;
   }
 
-  /* fallback: apni list (reload ke saath) */
   if(ctlTab==="Audio"){
     (state.audioList.length?state.audioList:buildAudio(state.orig)).forEach(o=>{
-      const b=el("button",o.v===state.aud?"on":"",esc(o.label)+(o.orig?' <span class="tick">original</span>':""));
-      b.onclick=()=>{state.aud=o.v;$("#audTxt").textContent=audLabel(o.v);
-        $("#plSub").textContent=(state.playType==="series"?("S"+state.s+" E"+state.e+" \u00b7 "):"")+"\uD83D\uDD0A "+audLabel(o.v);
-        $("#ctl").classList.add("hidden");mount()};
+      const b=el("button",o.v===state.aud?"on":"",esc(o.label)+(o.orig?' <span class="hint">original</span>':""));
+      b.onclick=()=>setAud(o.v);
       list.appendChild(b);
     });
-  }else if(ctlTab==="Subtitles"){
+    return;
+  }
+  if(ctlTab==="Subtitles"){
     SUBL.forEach(([v,l])=>{
       const b=el("button",v===state.sub?"on":"",l);
       b.onclick=()=>{state.sub=v;$("#ctl").classList.add("hidden");mount()};
       list.appendChild(b);
     });
-  }else{
-    order().forEach(i=>{
-      const b=el("button",i===state.srv?"on":"",esc(SRV[i].name));
-      b.onclick=()=>{state.srv=i;$("#ctl").classList.add("hidden");mount()};
-      list.appendChild(b);
-    });
+    return;
   }
+  order().forEach(i=>{
+    const dubbed=SRV[i].id==="nm";
+    const b=el("button",i===state.srv?"on":"",esc(SRV[i].name)+(dubbed?' <span class="hint">Hindi prints</span>':""));
+    b.onclick=()=>{state.srv=i;$("#ctl").classList.add("hidden");mount()};
+    list.appendChild(b);
+  });
 }
-function post(msg){
-  try{ state.frame.contentWindow.postMessage(msg,"https://vidbolt.pro") }catch(e){}
+/* audio chuna -> agar current source wo bhasha nahi deta to source badal do */
+function setAud(v){
+  state.aud=v;
+  $("#audTxt").textContent=audLabel(v);
+  $("#plSub").textContent=(state.playType==="series"?("S"+state.s+" E"+state.e+" \u00b7 "):"")+"\uD83D\uDD0A "+audLabel(v);
+  $("#ctl").classList.add("hidden");
+  if(!canLang(SRV[state.srv],v)){
+    const t=order().find(i=>canLang(SRV[i],v));
+    if(t!=null){state.srv=t;toast(audLabel(v)+" ke liye "+SRV[t].name+" chuna")}
+    else toast("Is bhasha me koi source nahi \u2014 original chalega");
+  }
+  mount();
 }
+function post(msg){try{ state.frame.contentWindow.postMessage(msg,"https://vidbolt.pro") }catch(e){}}
 $("#ctl").onclick=e=>{if(e.target.id==="ctl")$("#ctl").classList.add("hidden")};
-$("#btnAudio").onclick=()=>{ctlTab="Audio";openCtl()};
-$("#btnSubs").onclick=()=>{ctlTab="Subtitles";openCtl()};
-$("#btnQual").onclick=()=>{ctlTab="Quality";openCtl()};
-$("#btnSrv").onclick=()=>{ctlTab="Source";openCtl()};
+$("#btnAudio").onclick=()=>openCtl("Audio");
+$("#btnSubs").onclick=()=>openCtl("Subtitles");
+$("#btnQual").onclick=()=>openCtl("Quality");
+$("#btnSrv").onclick=()=>openCtl("Source");
 
 /* ---------------- live sport ---------------- */
 const LIVE_SPORTS=[["all","All"],["soccer","Football"],["basketball","Basketball"],["american-football","NFL"],["hockey","NHL"],["combat","Boxing / UFC"],["racing","Racing"],["golf","Golf"]];
@@ -877,7 +893,7 @@ async function openLiveMatch(id){
   window.open(url,"_blank");
 }
 
-/* ---------------- profile / uploads ---------------- */
+/* ---------------- profile ---------------- */
 async function renderProfile(){
   const m=$("#main");m.innerHTML="";
   const u=LS.get("fs_session",null);
