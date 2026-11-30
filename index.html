@@ -300,7 +300,7 @@ const state={
   view:"home", cache:{}, prog:LS.get("fs_prog",{}), list:LS.get("fs_list",[]),
   set:Object.assign({aud:"auto",sub:"off"},LS.get("fs_set",{})),
   item:null, s:1, e:1, srv:0, aud:"hi", sub:"off", loadTimer:null, posTimer:null, settleTimer:null,
-  playId:null, playType:"movie", orig:"", tmdb:"", audioList:[], pos:0,
+  playId:null, playType:"movie", imdb:"", orig:"", tmdb:"", audioList:[], pos:0,
   healthy:false, fails:0, mode:"play", frame:null, token:0, blk:{}, trackOpts:null,
   liveWhen:"live", liveSport:"all"
 };
@@ -315,21 +315,26 @@ const AUDIO_PARAM={hi:"hindi",ta:"tamil",te:"telugu",ml:"malayalam",kn:"kannada"
  zh:"chinese",th:"thai",vi:"vietnamese",nl:"dutch",pl:"polish",uk:"ukrainian",fa:"persian",he:"hebrew",sw:"swahili"};
 
 /* ---------- sources ----------
-   nm = dubbed prints (Hindi/Indian) -> default
-   vidbolt = multi-audio tracks + humara control
-   vs = backup                                              */
+   nm / vs / vl = vidsrc.pk providers, IMDb id se bhi chalte hain (kabhi blank nahi)
+   vidbolt       = asli audio tracks + humara control                            */
 const SRV=[
- {id:"nm",name:"NetMirror (dubbed)",need:"tmdb",msg:false,
-  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?p=netmirror"},
+ {id:"nm",name:"NetMirror (dubbed)",tracks:false,
+  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/":"tv/")+(c.tmdb||c.imdb)
+    +(c.t==="movie"?"":"/"+c.s+"/"+c.e)+"?p=netmirror"},
 
- {id:"vidbolt",name:"F Society Player",need:"tmdb",msg:true,
+ {id:"vidbolt",name:"F Society Player",tracks:true,need:"tmdb",
   u:c=>"https://vidbolt.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
     +"?theme=e50914&autoPlay=true&title=false&poster=false&mobileSheets=true&landscape=true&hideServer=true"
     +(c.aud&&c.aud!=="original"?"&audio="+(AUDIO_PARAM[c.aud]||c.aud):"")
     +(c.pos>5?"&startAt="+Math.floor(c.pos):"")},
 
- {id:"vs",name:"VidSrc",need:"tmdb",msg:false,
-  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)}
+ {id:"vs",name:"VidSrc",tracks:false,
+  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/":"tv/")+(c.tmdb||c.imdb)
+    +(c.t==="movie"?"":"/"+c.s+"/"+c.e)},
+
+ {id:"vl",name:"VidLink",tracks:false,
+  u:c=>"https://embed.vidsrc.pk/"+(c.t==="movie"?"movies/":"tv/")+(c.tmdb||c.imdb)
+    +(c.t==="movie"?"":"/"+c.s+"/"+c.e)+"?p=vidlink"}
 ];
 
 const SUBL=[["off","Off"],["hin","Hindi"],["eng","English"],["tam","Tamil"],["tel","Telugu"],["mal","Malayalam"],["ben","Bengali"],["mar","Marathi"],["spa","Spanish"],["fra","French"],["deu","German"],["ara","Arabic"]];
@@ -352,7 +357,8 @@ function fetchT(url,ms){
 async function jget(url){
   const c=state.cache[url];
   if(c&&Date.now()-c.t<900000)return c.d;
-  const r=await fetchT(url,8000);
+  let r;
+  try{ r=await fetchT(url,8000) }catch(e){ r=await fetchT(url,10000) }
   if(!r.ok)throw new Error("HTTP "+r.status);
   const d=await r.json();
   state.cache[url]={t:Date.now(),d};
@@ -383,7 +389,7 @@ async function resolveIds(imdb){
       const q='SELECT ?code ?tmdbM ?tmdbT WHERE { ?f wdt:P345 "'+imdb+'". '+
         'OPTIONAL { ?f wdt:P364 ?l. ?l wdt:P218 ?code. } '+
         'OPTIONAL { ?f wdt:P4947 ?tmdbM. } OPTIONAL { ?f wdt:P4983 ?tmdbT. } } LIMIT 1';
-      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),6000);
+      const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),5500);
       const r=await fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q),{headers:{Accept:"application/sparql-results+json"},signal:ctrl.signal});
       clearTimeout(to);
       if(r.ok){
@@ -586,7 +592,7 @@ async function openDetail(type,id,startS,startE){
     m.innerHTML='<div class="empty">Could not load title.<br><button class="retry">Retry</button></div>';
     $(".retry",m).onclick=()=>openDetail(type,id,startS,startE);return;
   }
-  state.item=d;
+  state.item=d;state.imdb=id;
   const ids=await resolveIds(id);
   state.orig=ids.orig||"";state.tmdb=ids.tmdb||"";
   const dubs=await getDubs(state.tmdb,type);
@@ -644,7 +650,6 @@ async function openDetail(type,id,startS,startE){
 
 /* ---------------- player ---------------- */
 function play(type,id,s,e){
-  if(!state.tmdb){toast("Is title ka TMDB id nahi mila \u2014 koi aur source try karo");return}
   const it=state.item&&state.item.id===id?state.item:null;
   const name=it?it.name:(state.prog[id]&&state.prog[id].name)||"Playing";
   state.item=it||{id,name,poster:(state.prog[id]||{}).poster};
@@ -653,7 +658,7 @@ function play(type,id,s,e){
   state.sub=state.set.sub||"off";
   const saved=state.prog[id];
   state.pos=(saved&&saved.s===s&&saved.e===e&&saved.pos)?saved.pos:0;
-  state.srv=0;                        /* NetMirror hamesha default */
+  state.srv=0;
   state.playId=id;state.playType=type;
 
   $("#pl").classList.remove("hidden");
@@ -666,7 +671,7 @@ function play(type,id,s,e){
   history.pushState({pl:1},"");
 }
 
-function ctx(){return {t:state.playType,tmdb:state.tmdb,s:state.s,e:state.e,aud:state.aud,sub:state.sub,pos:state.pos}}
+function ctx(){return {t:state.playType,tmdb:state.tmdb,imdb:state.imdb,s:state.s,e:state.e,aud:state.aud,sub:state.sub,pos:state.pos}}
 function curUrl(){const s=SRV[state.srv];return s.u? s.u(ctx()):""}
 
 function arm(ms){clearTimeout(state.loadTimer);state.loadTimer=setTimeout(onStuck,ms||9000)}
@@ -702,8 +707,6 @@ async function mount(){
   f.setAttribute("allow","autoplay; encrypted-media; fullscreen; picture-in-picture");
   f.setAttribute("referrerpolicy","no-referrer");
   f.src=curUrl();
-  /* page load ho gaya = source zinda. message na bhejne wale source ke liye
-     1.5s baad healthy mark kar do, warna wo hamesha "stuck" gina jata tha. */
   f.onload=()=>{
     if(state.healthy)return;
     $("#plHint").textContent="Audio: "+audLabel(state.aud)+" \u00b7 "+s.name;
@@ -789,12 +792,12 @@ function paintCtl(){
   const fromPlayer=state.trackOpts&&state.trackOpts.some(o=>(o.group||"")===ctlTab);
   if(ctlTab==="Audio"){
     note.textContent=fromPlayer
-      ? "Ye list player se aa rahi hai \u2014 tap karo, foran badal jayega."
-      : "NetMirror pe audio player ke andar ke \u2699 menu me hai. Yahan se chunne pe source reload hoga.";
+      ? "Ye player ki asli audio list hai \u2014 tap karo, foran badal jayega."
+      : "Yahan se chunne pe F Society Player khulega, jahan audio track sach me badalta hai.";
   }else if(ctlTab==="Quality"){
-    note.textContent=fromPlayer? "Player ki asli quality levels." : "NetMirror pe quality player ke \u2699 menu me hai.";
+    note.textContent=fromPlayer? "Player ki asli quality levels." : "NetMirror pe quality player ke \u2699 menu me hoti hai.";
   }else if(ctlTab==="Source"){
-    note.textContent="NetMirror dubbed prints deta hai. Audio switch karne ke liye F Society Player behtar hai.";
+    note.textContent="NetMirror dubbed print deta hai. Audio badalna ho to F Society Player chuno.";
   }else note.textContent="";
 
   if(fromPlayer){
@@ -811,9 +814,6 @@ function paintCtl(){
     return;
   }
 
-  if(ctlTab==="Audio"||ctlTab==="Quality"&&!fromPlayer){
-    if(ctlTab==="Quality"){ /* quality sirf player sheet se */ }
-  }
   if(ctlTab==="Audio"){
     (state.audioList.length?state.audioList:buildAudio(state.orig)).forEach(o=>{
       const b=el("button",o.v===state.aud?"on":"",esc(o.label)+(o.orig?' <span class="hint">original</span>':""));
@@ -823,7 +823,7 @@ function paintCtl(){
     return;
   }
   if(ctlTab==="Quality"){
-    const b=el("button","", "Player ke \u2699 menu se quality chuno");
+    const b=el("button","","Player ke \u2699 menu se quality chuno");
     b.onclick=()=>toast("Player ke andar neeche \u2699 icon dabao");
     list.appendChild(b);
     return;
@@ -843,13 +843,23 @@ function paintCtl(){
     list.appendChild(b);
   });
 }
-/* audio badla -> source WAISE HI rehta hai, sirf reload */
+
+/* audio badla -> source jo audio DE SAKTA hai uspe jao */
 function setAud(v){
   state.aud=v;
   $("#audTxt").textContent=audLabel(v);
   $("#plSub").textContent=(state.playType==="series"?("S"+state.s+" E"+state.e+" \u00b7 "):"")+"\uD83D\uDD0A "+audLabel(v);
   $("#ctl").classList.add("hidden");
-  if(SRV[state.srv].id==="nm")toast(audLabel(v)+" chuna \u2014 player ke \u2699 me bhi check kar lena");
+
+  if(!SRV[state.srv].tracks){
+    const t=order().find(i=>SRV[i].tracks);
+    if(t!=null){
+      state.srv=t;
+      toast(audLabel(v)+" ke liye F Society Player \u2014 player ke \u2699 se track chuno");
+    }else{
+      toast(audLabel(v)+" chuna \u2014 player ke \u2699 menu se badlo");
+    }
+  }
   mount();
 }
 function post(msg){try{ state.frame.contentWindow.postMessage(msg,"https://vidbolt.pro") }catch(e){}}
