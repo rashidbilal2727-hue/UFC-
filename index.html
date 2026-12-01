@@ -322,10 +322,10 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 
 #auth{position:fixed;inset:0;z-index:125;overflow-y:auto;
   background:radial-gradient(120% 80% at 50% 0%,rgba(255,45,85,.16),transparent 60%),#06060b;
-  padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  padding:calc(18px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
   display:flex;align-items:center;justify-content:center}
-.awrap{width:100%;max-width:410px;margin:auto}
-.acard{padding:28px 20px 22px;border-radius:46px}
+.awrap{width:100%;max-width:420px;margin:auto}
+.acard{width:100%;padding:26px 18px 20px;border-radius:46px}
 .alogo{font-size:27px;font-weight:900;letter-spacing:-1.1px;margin-bottom:9px}
 .alogo span{background:linear-gradient(100deg,#ff2d55,#ff8a3d 60%,#ffd66b);-webkit-background-clip:text;background-clip:text;color:transparent}
 .atag{font-size:13px;color:#a9b0c0;line-height:1.6;margin-bottom:22px}
@@ -1473,7 +1473,7 @@ async function renderProfile(){
   [["set","Settings"+(tkey()?"":" (key baaki)"),"set"],
    ["up","Upload video / photo","up"],
    ["list","My List","list"],
-   ["auth",u?"Login / naya account":"Sign in","auth"],
+   ["auth","Login / naya account","auth"],
    ["out","Log out","out"]].forEach(([k,label,act])=>{
     if(act==="out"&&!u)return;
     const b=el("div","mi squish"+(act==="out"?" red":""),"<svg viewBox='0 0 24 24'>"+ic[k]+"</svg><span>"+label+"</span>");
@@ -1552,39 +1552,39 @@ $("#avFile").onchange=async e=>{
   rd.readAsDataURL(f);e.target.value="";
 };
 
-/* ========================= AUTH ========================= */
+/* ========================= AUTH (global, inline onclick) ========================= */
 function users(){return LS.get("tn_users",{})}
 function newCode(){return String(Math.floor(100000+Math.random()*900000))}
 function showAuth(step){renderAuth(step||"welcome")}
 function closeAuth(){$("#auth").classList.add("hidden")}
-function aMsg(t,ok){const b=$("#authBody");const d=b.querySelector(ok?".okmsg":".err");if(!d)return;
+function aMsg(t,ok){const b=$("#authBody");if(!b)return;
+  const d=b.querySelector(ok?".okmsg":".err");if(!d)return;
   d.textContent=t;d.classList.remove("hidden");
   const o=b.querySelector(ok?".err":".okmsg");if(o)o.classList.add("hidden")}
 function aClear(){const b=$("#authBody");if(b)b.querySelectorAll(".err,.okmsg").forEach(x=>x.classList.add("hidden"))}
 
 function renderAuth(step){
   state.step=step;
-  const b=$("#authBody");
-  if(!b)return;
+  const b=$("#authBody");if(!b)return;
   $("#auth").classList.remove("hidden");
-  const back='<button class="bk squish" data-a="welcome"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg></button>';
+  const back='<button type="button" class="bk squish" onclick="renderAuth(\'welcome\')"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg></button>';
 
   if(step==="welcome"){
     b.innerHTML='<div class="alogo">TUNA<span>movies</span></div>'+
       '<div class="atag">Duniya ki movies aur web series ek jagah. Audio dubbing, 4K, downloads.</div>'+
-      '<button class="wide red squish" data-a="phone">Mobile number se</button>'+
+      '<button type="button" class="wide red squish" onclick="renderAuth(\'phone\')">Mobile number se</button>'+
       '<div style="height:9px"></div>'+
-      '<button class="wide gh2 squish" data-a="email">Email se</button>'+
+      '<button type="button" class="wide gh2 squish" onclick="renderAuth(\'email\')">Email se</button>'+
       '<div class="or">ya</div>'+
-      '<button class="gbtn squish" data-a="google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>Google se continue</button>'+
-      '<div class="sub"><a href="#" data-a="guest">Guest ke roop me chalao</a></div>';
+      '<button type="button" class="gbtn squish" onclick="doGoogle()"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>Google se continue</button>'+
+      '<div class="sub"><a href="#" onclick="doGuest();return false">Guest ke roop me chalao</a></div>';
     return;
   }
   if(step==="phone"){
     b.innerHTML='<div class="ahead">'+back+'<div><h2>Mobile number</h2><p>OTP se login / naya account</p></div></div>'+
       '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
       '<div class="fld"><label>10 digit mobile number</label><input id="phIn" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" autocomplete="tel"></div>'+
-      '<button class="wide red squish" data-a="doPhone">OTP bhejo</button>'+
+      '<button type="button" class="wide red squish" onclick="doPhone()">OTP bhejo</button>'+
       '<div class="sub">Number pehle se ho to seedha login ho jaoge.</div>';
     return;
   }
@@ -1594,40 +1594,23 @@ function renderAuth(step){
       '<div class="fld"><label>Email</label><input id="emIn" type="email" inputmode="email" placeholder="naam@mail.com" autocomplete="email"></div>'+
       '<div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="new-password"></div>'+
       '<div class="fld"><label>Naam (optional)</label><input id="nmIn" placeholder="Aapka naam" autocomplete="name"></div>'+
-      '<button class="wide red squish" data-a="doEmail">Aage badho</button>'+
-      '<div class="sub">Email pehle se ho to wahi password daalo, seedha login ho jaoge.</div>';
+      '<button type="button" class="wide red squish" onclick="doEmail()">Aage badho</button>'+
+      '<div class="sub">Email pehle se ho to wahi password daalo.</div>';
     return;
   }
   if(step==="verify"){
     const u=users()[state.pending]||{};
-    const isPh=state.pendType==="phone";
     b.innerHTML='<div class="ahead">'+back+'<div><h2>Code verify karo</h2><p>'+esc(state.pending||"")+'</p></div></div>'+
       '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
-      '<div class="otpbox"><div class="otpn">'+(u.code||"------")+'</div><div class="otph">'+
-        (isPh?"Ye aapka OTP hai. Niche already bhara hua hai \u2014 Verify dabao.":"Ye aapka verification code hai. Niche already bhara hua hai \u2014 Verify dabao.")+
-      '</div></div>'+
-      '<div class="fld"><label>6 digit code</label><div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" value="'+(u.code||"")+'" autocomplete="one-time-code"><button class="wide red squish" style="width:auto;padding:0 20px" data-a="doVerify">Verify</button></div></div>'+
-      '<button class="wide gh2 squish" data-a="resend">Naya code lo</button>'+
+      '<div class="otpbox"><div class="otpn">'+(u.code||"------")+'</div><div class="otph">Ye aapka code hai. Niche already bhara hua hai \u2014 Verify dabao.</div></div>'+
+      '<div class="fld"><label>6 digit code</label><div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" value="'+(u.code||"")+'" autocomplete="one-time-code"><button type="button" class="wide red squish" style="width:auto;padding:0 20px" onclick="doVerify()">Verify</button></div></div>'+
+      '<button type="button" class="wide gh2 squish" onclick="doResend()">Naya code lo</button>'+
       '<div class="sub">Verify hote hi andar aa jaoge.</div>';
     return;
   }
 }
 
-document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-a]");
-  if(!t)return;
-  e.preventDefault();
-  const a=t.dataset.a;
-  if(a==="welcome"){renderAuth("welcome");return}
-  if(a==="phone"){renderAuth("phone");return}
-  if(a==="email"){renderAuth("email");return}
-  if(a==="guest"){closeAuth();go("home",false);toast("Guest mode");return}
-  if(a==="resend"){doResend();return}
-  if(a==="google"){doGoogle();return}
-  if(a==="doPhone"){doPhone();return}
-  if(a==="doEmail"){doEmail();return}
-  if(a==="doVerify"){doVerify();return}
-});
+function doGuest(){closeAuth();go("home",false);toast("Guest mode")}
 
 function sendMail(email,code){
   if(!(EMAILJS.service&&EMAILJS.template&&EMAILJS.key))return;
@@ -1639,7 +1622,7 @@ function sendMail(email,code){
 }
 function startSession(key,name,type){
   LS.set("tn_session",{id:key,type:type});
-  state.user=type==="phone"?{phone:key,displayName:name}:{email:key,displayName:name};
+  state.user=type==="phone"?{phone:key.replace(/^p:/,""),displayName:name}:{email:key,displayName:name};
   paintAcc();closeAuth();go("home",false);
   toast("Welcome "+(name||""));
 }
@@ -1655,7 +1638,7 @@ function doPhone(){
   else{u[key]={code:code,name:ph};LS.set("tn_users",u)}
   state.pending=key;state.pendType="phone";
   renderAuth("verify");
-  aMsg("OTP taiyar hai, already bhara hua hai. Verify dabao.",true);
+  aMsg("Code taiyar hai, already bhara hua hai. Verify dabao.",true);
 }
 
 function doEmail(){
@@ -1760,18 +1743,12 @@ function paintAccBox(){
   const b=$("#accBox");if(!b)return;
   if(state.user){
     b.innerHTML='<div class="who"><b>'+esc(state.user.displayName||"User")+'</b><span>'+esc(state.user.email||state.user.phone||"")+'</span></div>'+
-      '<button class="bt out squish" data-x="out">Log out</button>';
+      '<button type="button" class="bt out squish" onclick="signOut();$(\'#setSheet\').classList.add(\'hidden\')">Log out</button>';
   }else{
     b.innerHTML='<div class="who"><b>Guest</b><span>Login karo list aur history ke liye</span></div>'+
-      '<button class="bt squish" data-x="in">Login</button>';
+      '<button type="button" class="bt squish" onclick="$(\'#setSheet\').classList.add(\'hidden\');showAuth(\'welcome\')">Login</button>';
   }
 }
-document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-x]");
-  if(!t)return;
-  if(t.dataset.x==="out"){signOut();$("#setSheet").classList.add("hidden")}
-  if(t.dataset.x==="in"){$("#setSheet").classList.add("hidden");showAuth("welcome")}
-});
 function openSettings(){
   fillSetAud();paintAccBox();
   $("#setAud").value=state.set.aud;$("#setQual").value=state.set.qual||"auto";
