@@ -36,7 +36,6 @@ body{
 #noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.045;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ===== paani jaisa glass ===== */
 .lg{
   position:relative;isolation:isolate;overflow:hidden;
   background:
@@ -65,6 +64,7 @@ body{
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block}
+input,select,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
 
 .ripple{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);mix-blend-mode:screen;
@@ -232,11 +232,15 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .fld label{display:block;font-size:12px;color:#98a0b2;margin-bottom:6px;font-weight:750}
 .fld input,.fld select{width:100%;padding:14px 18px;border-radius:999px;background:rgba(255,255,255,.09);
   border:1px solid var(--st2);color:#fff;font-size:15px;outline:none;min-height:48px}
+.fld input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14)}
 .wide{width:100%;justify-content:center;padding:16px;border-radius:999px;font-weight:850;font-size:15px;min-height:52px}
 .red{background:linear-gradient(160deg,#ff2d55,#c2103a);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 30px rgba(255,45,85,.4)}
 .gh2{background:rgba(255,255,255,.1);border:1px solid var(--st2);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .sub{font-size:12px;color:#98a0b2;text-align:center;margin-top:13px;line-height:1.55}
-.err{color:#ff8b9c;font-size:12.5px;margin-bottom:10px}
+.err{color:#ff8b9c;font-size:12.5px;margin-bottom:10px;padding:10px 14px;border-radius:16px;
+  background:rgba(255,45,85,.14);border:1px solid rgba(255,45,85,.35);line-height:1.45}
+.okmsg{color:#7ee7a8;font-size:12.5px;margin-bottom:10px;padding:10px 14px;border-radius:16px;
+  background:rgba(31,191,106,.14);border:1px solid rgba(31,191,106,.35);line-height:1.45}
 
 #ctl{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:flex-end;animation:fade .2s}
 #ctl .in{width:100%;max-height:76vh;overflow-y:auto;border-radius:42px 42px 0 0;padding:14px 14px calc(22px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.2,1)}
@@ -259,10 +263,9 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .dlchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-bottom:6px}
 .dlchips::-webkit-scrollbar{display:none}
 .dlchips button{flex:0 0 auto;padding:11px 17px;border-radius:999px;font-size:12.5px;font-weight:800;
-  background:rgba(255,255,255,.09);border:1px solid var(--st2);color:#e8ecf5;min-height:44px;position:relative}
+  background:rgba(255,255,255,.09);border:1px solid var(--st2);color:#e8ecf5;min-height:44px}
 .dlchips button.on{background:linear-gradient(160deg,#ff2d55,#c2103a);border-color:rgba(255,255,255,.34);color:#fff;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(255,45,85,.4)}
-.dlchips button.lock{opacity:.5}
 #dlProg{display:none;margin-top:14px}
 #dlProg.on{display:block}
 #dlBar{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:8px}
@@ -330,7 +333,8 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .or{display:flex;align-items:center;gap:10px;color:#6f7787;font-size:11px;margin:14px 0}
 .or:before,.or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.13)}
 #otpRow{display:flex;gap:8px}
-#otpRow input{flex:1}
+#otpRow input{flex:1;letter-spacing:6px;text-align:center;font-weight:800;font-size:18px}
+
 .prem{display:flex;flex-direction:column;gap:10px;padding:4px 0 10px}
 .plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:30px;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
@@ -339,7 +343,6 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .plan .nm{font-size:14.5px;font-weight:850}
 .plan .ds{font-size:11.5px;color:#98a0b2;margin-top:2px}
 .plan .pr{font-size:16px;font-weight:900;color:#ffd66b}
-.plan.best{border-color:rgba(255,214,107,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 30px rgba(255,138,61,.28)}
 </style>
 </head>
 <body>
@@ -431,16 +434,15 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 <div id="premSheet" class="sheet hidden">
   <div class="in lg">
     <h3>TUNAmovies Premium</h3>
-    <div class="sub" style="text-align:left;margin:0 0 14px">Bina ads, 4K, download aur poora access.</div>
+    <div class="sub" style="text-align:left;margin:0 0 14px">Bina ads, 4K, download. (Abhi free hai, baad me lagega.)</div>
     <div class="prem">
       <div class="plan"><div class="in2"><div class="nm">1 mahina</div><div class="ds">Sab kuchh, 30 din</div></div><div class="pr">&#8377;49</div></div>
-      <div class="plan best"><div class="in2"><div class="nm">3 mahine</div><div class="ds">Sab kuchh, 90 din &#183; sabse popular</div></div><div class="pr">&#8377;129</div></div>
+      <div class="plan"><div class="in2"><div class="nm">3 mahine</div><div class="ds">Sab kuchh, 90 din</div></div><div class="pr">&#8377;129</div></div>
       <div class="plan"><div class="in2"><div class="nm">1 saal</div><div class="ds">Sab kuchh, 365 din</div></div><div class="pr">&#8377;399</div></div>
     </div>
     <div class="fld" style="margin-top:14px"><label>Code hai? yahan daalo</label>
       <div id="otpRow"><input id="redeemIn" placeholder="TUNA30" autocomplete="off"><button class="wide red squish" style="width:auto;padding:0 22px" id="redeemGo">Laga</button></div>
     </div>
-    <div class="sub">Payment ke baad code milta hai. Abhi UPI se manual: code lene ke liye support pe message karo.</div>
     <div style="height:9px"></div>
     <button class="wide gh2 squish" id="premClose">Band karo</button>
   </div>
@@ -486,22 +488,24 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 
 <div id="auth" class="hidden">
   <div class="box lg">
-    <h2>TUNAmovies</h2>
-    <div class="s" id="authSub">Account banao ya login karo. Email verify hoga.</div>
+    <h2 id="authTitle">Login</h2>
+    <div class="s" id="authSub">Account banao ya login karo.</div>
+    <div id="aErr" class="err hidden"></div>
+    <div id="aOk" class="okmsg hidden"></div>
     <button class="gbtn squish" id="gGo">
       <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
       Google se continue
     </button>
     <div class="or">ya email se</div>
     <div class="sw"><button id="mIn" class="on">Login</button><button id="mUp">Naya account</button></div>
-    <div class="fld"><label>Email</label><input id="emIn" type="email" placeholder="you@mail.com" autocomplete="email"></div>
+    <div class="fld"><label>Email</label><input id="emIn" type="email" placeholder="you@mail.com" autocomplete="email" inputmode="email"></div>
     <div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="current-password"></div>
     <div id="otpWrap" class="hidden">
-      <div class="fld"><label>Email par aaya 6 digit code</label>
-        <div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button class="wide red squish" style="width:auto;padding:0 22px" id="otpGo">Verify</button></div>
+      <div class="fld"><label id="otpLbl">Email par aaya 6 digit code</label>
+        <div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button class="wide red squish" style="width:auto;padding:0 20px" id="otpGo">Verify</button></div>
       </div>
+      <button class="wide gh2 squish" style="margin-bottom:12px" id="otpResend">Code dobara bhejo</button>
     </div>
-    <div class="err hidden" id="aErr"></div>
     <button class="wide red squish" id="aGo">Login</button>
     <div class="sub"><a href="#" id="aForgot">Password bhool gaya?</a> &#183; <a href="#" id="aSkip">Guest</a></div>
   </div>
@@ -511,14 +515,12 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 
 <script>
 "use strict";
-/* ====== yahan apni Firebase config paste karo (real login + OTP ke liye) ====== */
-const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: ""
-};
-/* Premium redeem codes (apne hisaab se badlo) */
+/* Firebase config (khaali chhodo to device wala login chalega) */
+const FIREBASE_CONFIG = {apiKey:"",authDomain:"",projectId:"",appId:""};
+/* EmailJS (OTP asli email par bhejne ke liye; khaali ho to code screen par dikhega) */
+const EMAILJS = {service:"",template:"",key:""};
+/* premium paywall abhi band */
+const PAYWALL = false;
 const CODES = {TUNA30:30, TUNA90:90, TUNA365:365, TUNAFREE:7};
 
 const TMDB_KEY = "";
@@ -531,7 +533,7 @@ const PROXIES=[
   u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
   u=>"https://api.cors.lol/?url="+encodeURIComponent(u),
   u=>"https://corsproxy.io/?url="+encodeURIComponent(u),
-  u=>"https://api.allorigins.win/get?url="+encodeURIComponent(u)
+  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)
 ];
 
 const state={
@@ -542,7 +544,7 @@ const state={
   healthy:false, mode:"play", frame:null, token:0, trackOpts:null,
   liveWhen:"live", liveSport:"all", liveCache:null,
   dlQ:"1080", dlA:"", dlBusy:false, dlUrl:"", dlTitle:"", dlCtx:null, dlStream:"",
-  user:null, authMode:"in", pendingEmail:""
+  user:null, authMode:"in", pending:null
 };
 
 const FALLBACK=["hi","en","ta","te","ml","bn","mr","pa","gu","ur","es","fr","de","ru","ar","tr","id","ja","ko","zh","pt","it"];
@@ -567,7 +569,7 @@ const LOCAL_MOVIES=[
  ["tt1825683","Black Panther",2018],["tt2015381","Guardians of the Galaxy",2014],
  ["tt3748528","Rogue One",2016],["tt2488496","The Force Awakens",2015],
  ["tt1187043","3 Idiots",2009],["tt2338151","PK",2014],["tt5074352","Dangal",2016],
- ["tt0405508","Rang De Basanti",2006],["tt0112870","Dilwale Dulhania Le Jayenge",1995],
+ ["tt0405508","Rang De Basanti",2006],["tt0112870","DDLJ",1995],
  ["tt7286456","Joker",2019],["tt6751668","Parasite",2019],["tt2582802","Whiplash",2014],
  ["tt0993846","The Wolf of Wall Street",2013],["tt1130884","Shutter Island",2010],
  ["tt0407887","The Departed",2006],["tt0209144","Memento",2000],
@@ -598,10 +600,8 @@ const img=u=>u||'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http:
 let toastT;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3000)}
 
-/* ===== premium ===== */
 function premUntil(){const p=LS.get("tn_prem",0);return typeof p==="number"?p:0}
-function isPremium(){return premUntil()>Date.now()}
-function premLabel(){const d=Math.ceil((premUntil()-Date.now())/86400000);return d>0?("Premium \u00b7 "+d+" din baaki"):"Free"}
+function isPremium(){return !PAYWALL||premUntil()>Date.now()}
 function grantPrem(days){LS.set("tn_prem",Date.now()+days*86400000);paintAds();paintAcc()}
 
 document.addEventListener("pointerdown",e=>{
@@ -713,7 +713,7 @@ const defaultAudio=orig=>{const s=state.set.aud;if(s==="orig")return orig||"orig
 const audLabel=v=>{if(!v||v==="original")return "Original";const o=state.audioList.find(x=>x.v===v);return o?o.label:(LNAME[v]||v.toUpperCase())};
 
 function paintAcc(){
-  const b=$("#bAcc");
+  const b=$("#bAcc");if(!b)return;
   const av=LS.get("tn_avatar","");
   if(av){b.innerHTML='<img src="'+av+'" style="width:100%;height:100%;object-fit:cover">';return}
   if(state.user&&state.user.photoURL){b.innerHTML='<img src="'+state.user.photoURL+'" style="width:100%;height:100%;object-fit:cover">';return}
@@ -740,6 +740,7 @@ window.addEventListener("popstate",()=>{
   if(!$("#ctl").classList.contains("hidden")){$("#ctl").classList.add("hidden");return}
   if(!$("#dlSheet").classList.contains("hidden")){$("#dlSheet").classList.add("hidden");return}
   if(!$("#premSheet").classList.contains("hidden")){$("#premSheet").classList.add("hidden");return}
+  if(!$("#auth").classList.contains("hidden")){$("#auth").classList.add("hidden");return}
   if(state.view!=="home"){go("home",false);return}
 });
 
@@ -767,11 +768,10 @@ const ROWS=[
 
 function paintAds(){
   const s=$("#adSlot");if(!s)return;
-  if(isPremium()){s.classList.add("hidden");return}
-  s.classList.remove("hidden");
+  if(!PAYWALL){s.classList.remove("hidden")}
   if(!s.dataset.done){
     s.dataset.done="1";
-    s.innerHTML='<div><b>ADVERTISEMENT</b>Yahan ad aayega &#8212; AdSense ya Monetag ka code</div>';
+    s.innerHTML='<div><b>ADVERTISEMENT</b>Yahan ad lagega</div>';
   }
 }
 function setupBanner(host){
@@ -798,10 +798,8 @@ function localRow(title,list,type){
   r.appendChild(st);return r;
 }
 
-/* home: local content turant, phir internet se upgrade */
 function renderHome(){
-  const m=$("#main");
-  if(!m)return;
+  const m=$("#main");if(!m)return;
   m.innerHTML="";
   try{
     setupBanner(m);
@@ -820,7 +818,6 @@ function renderHome(){
       r.appendChild(st);m.appendChild(r);
     }
 
-    /* local hero turant */
     const heroHost=el("div");
     const h=el("div");h.id="hero";
     const f=LOCAL_MOVIES[Math.floor(Math.random()*6)];
@@ -832,7 +829,6 @@ function renderHome(){
     const openIt=()=>openDetail("movie",f[0],1,1,{id:f[0],type:"movie",name:f[1],releaseInfo:String(f[2])});
     $("#hPlay",h).onclick=openIt;$("#hInfo",h).onclick=openIt;
 
-    /* local rows turant */
     const realHost=el("div");m.appendChild(realHost);
     const localHost=el("div");m.appendChild(localHost);
     localHost.appendChild(localRow("Popular Movies",LOCAL_MOVIES,"movie"));
@@ -1145,7 +1141,6 @@ function paintCtl(){
   note.textContent = fromPlayer ? "Player ki asli list \u2014 tap karo, foran lag jayega."
     : (ctlTab==="Source" ? "Ek hi player hai: TUNAmovies. Audio aur 4K tak quality usi ke andar hai."
       : "Player ke andar \u2699 / CC icon se bhi ye menu khulta hai.");
-
   if(fromPlayer){
     state.trackOpts.filter(o=>(o.group||"")===ctlTab).forEach(o=>{
       const b=el("button",o.selected?"on":"",esc(o.label||String(o.value)));
@@ -1170,16 +1165,10 @@ function paintCtl(){
   }
   if(ctlTab==="Quality"){
     [["2160","4K (2160p)"],["1440","2K (1440p)"],["1080","1080p"],["720","720p"],["480","480p"],["auto","Auto"]].forEach(([v,l])=>{
-      const b=el("button",state.set.qual===v?"on":"",l+(v==="2160"&&!isPremium()?' <span class="hint">PRO</span>':""));
-      b.onclick=()=>{
-        if(v==="2160"&&!isPremium()){toast("4K premium me hai");openPrem();return}
-        state.set.qual=v;LS.set("tn_set",state.set);toast("Default quality: "+l);$("#ctl").classList.add("hidden");
-      };
+      const b=el("button",state.set.qual===v?"on":"",l);
+      b.onclick=()=>{state.set.qual=v;LS.set("tn_set",state.set);toast("Default quality: "+l);$("#ctl").classList.add("hidden")};
       list.appendChild(b);
     });
-    const b=el("button","","Player ke \u2699 menu se abhi ke liye badlo");
-    b.onclick=()=>toast("Player ke andar neeche \u2699 dabao");
-    list.appendChild(b);
     return;
   }
   if(ctlTab==="Subtitles"){
@@ -1277,7 +1266,6 @@ function saveFile(url,name){
 }
 function openDownload(type,id,s,e,epName){
   if(!state.tmdb){toast("Is title ka TMDB id nahi mila");return}
-  if(!isPremium()){openPrem();return}
   state.dlBusy=false;state.dlUrl="";state.dlStream="";
   state.dlQ=(state.set.qual&&state.set.qual!=="auto")?state.set.qual:"1080";
   if(!DQS.some(d=>d[0]===state.dlQ))state.dlQ="1080";
@@ -1473,14 +1461,10 @@ async function renderProfile(){
   const imgSrc=av||(u&&u.photoURL)||"";
   p.innerHTML='<div class="big">'+(imgSrc?'<img src="'+imgSrc+'">':(u&&u.email?esc(u.email[0].toUpperCase()):"G"))+
     '<button class="cam squish" id="avPick"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v10H4z"/><circle cx="12" cy="13" r="3"/></svg></button></div>'+
-    '<div><div class="nm">'+(u?(esc(u.displayName||u.email||"User"))+(isPremium()?' <span class="pro-badge">PRO</span>':""):"Guest")+'</div>'+
+    '<div><div class="nm">'+(u?(esc(u.displayName||u.email||"User"))+(isPremium()&&premUntil()>Date.now()?' <span class="pro-badge">PRO</span>':""):"Guest")+'</div>'+
     '<div class="em">'+(u?esc(u.email||""):"Login karo list save karne ke liye")+'</div></div>';
   m.appendChild(p);
   $("#avPick",p).onclick=()=>$("#avFile").click();
-
-  const pre=el("div","menu");
-  const pb=el("div","mi squish","<svg viewBox='0 0 24 24'><path d='M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z'/></svg><span>"+(isPremium()?premLabel():"Premium lo \u2014 4K, download, bina ads")+"</span>");
-  pb.onclick=openPrem;pre.appendChild(pb);m.appendChild(pre);
 
   const menu=el("div","menu");
   const ic={
@@ -1543,116 +1527,208 @@ $("#avFile").onchange=async e=>{
   rd.readAsDataURL(f);e.target.value="";
 };
 
-/* ========================= AUTH (Firebase) ========================= */
-let fbAuth=null,fbMod=null,recap=null;
-async function initFB(){
-  if(fbAuth)return fbAuth;
-  if(!FIREBASE_CONFIG.apiKey)return null;
-  await new Promise((res,rej)=>{
-    if(window.firebase){res();return}
-    const a=document.createElement("script");
-    a.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
-    a.onload=()=>{
-      const b=document.createElement("script");
-      b.src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js";
-      b.onload=res;b.onerror=rej;document.head.appendChild(b);
-    };
-    a.onerror=rej;document.head.appendChild(a);
-  });
-  firebase.initializeApp(FIREBASE_CONFIG);
-  fbAuth=firebase.auth();
-  fbAuth.onAuthStateChanged(u=>{state.user=u;paintAcc();if(state.view==="profile")renderProfile()});
-  return fbAuth;
+/* ========================= AUTH ========================= */
+function showErr(t){const e=$("#aErr");e.textContent=t;e.classList.remove("hidden");$("#aOk").classList.add("hidden")}
+function showOk(t){const e=$("#aOk");e.textContent=t;e.classList.remove("hidden");$("#aErr").classList.add("hidden")}
+function clearMsg(){$("#aErr").classList.add("hidden");$("#aOk").classList.add("hidden")}
+function openAuth(){clearMsg();$("#auth").classList.remove("hidden")}
+
+function localUsers(){return LS.get("tn_users",{})}
+function newCode(){return String(Math.floor(100000+Math.random()*900000))}
+async function sendCode(email,code){
+  if(EMAILJS.service&&EMAILJS.template&&EMAILJS.key){
+    try{
+      await fetch("https://api.emailjs.com/api/v1.0/email/send",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,
+          user_id:EMAILJS.key,template_params:{to_email:email,code:code,app:"TUNAmovies"}})
+      });
+      showOk("Code aapke email par bhej diya: "+email);
+      return true;
+    }catch(e){}
+  }
+  showOk("Demo mode: aapka code hai "+code);
+  toast("OTP: "+code);
+  return false;
 }
-function authErr(e){
-  const c=e&&e.code||"";
-  const map={
+
+$("#aSkip").onclick=e=>{e.preventDefault();$("#auth").classList.add("hidden")};
+$("#mIn").onclick=()=>{state.authMode="in";$("#mIn").classList.add("on");$("#mUp").classList.remove("on");
+  $("#aGo").textContent="Login";$("#authTitle").textContent="Login";$("#otpWrap").classList.add("hidden");clearMsg()};
+$("#mUp").onclick=()=>{state.authMode="up";$("#mUp").classList.add("on");$("#mIn").classList.remove("on");
+  $("#aGo").textContent="Account banao";$("#authTitle").textContent="Naya account";$("#otpWrap").classList.add("hidden");clearMsg()};
+
+$("#aGo").onclick=async()=>{
+  clearMsg();
+  const em=$("#emIn").value.trim().toLowerCase();
+  const pw=$("#pwIn").value;
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return showErr("Valid email daalo (jaise naam@mail.com).");
+  if(pw.length<6)return showErr("Password kam se kam 6 characters ka rakho.");
+
+  /* Firebase ho to wahi */
+  if(FIREBASE_CONFIG.apiKey){
+    try{
+      await ensureFB();
+      if(state.authMode==="up"){
+        const cred=await fbAuth.createUserWithEmailAndPassword(em,pw);
+        await cred.user.sendEmailVerification();
+        state.pending=em;
+        $("#otpWrap").classList.remove("hidden");
+        $("#otpLbl").textContent="Email par aaya verify link/code";
+        showOk("Verify link "+em+" par bheja. Verify karke niche dabao.");
+        return;
+      }
+      const cred=await fbAuth.signInWithEmailAndPassword(em,pw);
+      if(!cred.user.emailVerified){
+        await cred.user.sendEmailVerification();
+        $("#otpWrap").classList.remove("hidden");
+        showErr("Email verify nahi hai. Link bhej diya.");
+        return;
+      }
+      $("#auth").classList.add("hidden");toast("Welcome back");
+    }catch(err){ showErr(fbErr(err)) }
+    return;
+  }
+
+  /* Device wala login */
+  const users=localUsers();
+  if(state.authMode==="up"){
+    if(users[em])return showErr("Ye email pehle se registered hai. Login karo.");
+    const code=newCode();
+    users[em]={pw:pw,verified:false,code:code,name:em.split("@")[0]};
+    LS.set("tn_users",users);
+    state.pending=em;
+    $("#otpWrap").classList.remove("hidden");
+    $("#otpLbl").textContent="Verification code";
+    $("#otpIn").value="";
+    await sendCode(em,code);
+    $("#aGo").textContent="Code verify karo";
+    state.authMode="otp";
+    return;
+  }
+  if(state.authMode==="otp"){
+    const u=users[state.pending];
+    if(!u)return showErr("Pehle sign up karo.");
+    if($("#otpIn").value.trim()!==u.code)return showErr("Code galat hai.");
+    u.verified=true;LS.set("tn_users",users);
+    LS.set("tn_session",{id:state.pending});
+    state.user={email:state.pending,displayName:u.name};
+    paintAcc();$("#auth").classList.add("hidden");toast("Account ban gaya");
+    if(state.view==="profile")renderProfile();
+    return;
+  }
+  /* login */
+  if(!users[em])return showErr("Is email ka account nahi hai. Naya account banao.");
+  if(users[em].pw!==pw)return showErr("Password galat hai.");
+  if(!users[em].verified){
+    const code=newCode();users[em].code=code;LS.set("tn_users",users);
+    state.pending=em;$("#otpWrap").classList.remove("hidden");
+    $("#otpLbl").textContent="Verification code";$("#otpIn").value="";
+    await sendCode(em,code);
+    state.authMode="otp";$("#aGo").textContent="Code verify karo";
+    return;
+  }
+  LS.set("tn_session",{id:em});
+  state.user={email:em,displayName:users[em].name};
+  paintAcc();$("#auth").classList.add("hidden");toast("Welcome back");
+  if(state.view==="profile")renderProfile();
+};
+
+$("#otpResend").onclick=async()=>{
+  if(!state.pending)return showErr("Pehle email daalo.");
+  if(FIREBASE_CONFIG.apiKey&&fbAuth&&fbAuth.currentUser){
+    try{await fbAuth.currentUser.sendEmailVerification();showOk("Link dobara bhej diya")}catch(e){showErr(fbErr(e))}
+    return;
+  }
+  const users=localUsers();const u=users[state.pending];
+  if(!u)return showErr("Account nahi mila.");
+  const code=newCode();u.code=code;LS.set("tn_users",users);
+  await sendCode(state.pending,code);
+};
+$("#otpGo").onclick=async()=>{
+  clearMsg();
+  if(FIREBASE_CONFIG.apiKey&&fbAuth&&fbAuth.currentUser){
+    try{await fbAuth.currentUser.reload();
+      if(fbAuth.currentUser.emailVerified){$("#auth").classList.add("hidden");toast("Verify ho gaya")}
+      else showErr("Abhi verify nahi hua. Link kholo phir dabao.");
+    }catch(e){showErr(fbErr(e))}
+    return;
+  }
+  $("#aGo").click();
+};
+$("#aForgot").onclick=async e=>{
+  e.preventDefault();clearMsg();
+  const em=$("#emIn").value.trim().toLowerCase();
+  if(!em)return showErr("Pehle email daalo.");
+  if(FIREBASE_CONFIG.apiKey){
+    try{await ensureFB();await fbAuth.sendPasswordResetEmail(em);showOk("Reset link email par bheja")}
+    catch(err){showErr(fbErr(err))}
+    return;
+  }
+  const users=localUsers();
+  if(!users[em])return showErr("Is email ka account nahi hai.");
+  showOk("Is device par password reset nahi hota. Naya account banao ya wahi password yaad karo.");
+};
+$("#gGo").onclick=async()=>{
+  clearMsg();
+  if(!FIREBASE_CONFIG.apiKey)return showErr("Google login ke liye Firebase config code me bharo. Tab tak email se login karo.");
+  try{
+    await ensureFB();
+    await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    $("#auth").classList.add("hidden");toast("Login ho gaya");
+  }catch(err){showErr(fbErr(err))}
+};
+function fbErr(e){
+  const m={
     "auth/invalid-email":"Email sahi nahi hai.",
     "auth/user-not-found":"Is email ka account nahi hai.",
     "auth/wrong-password":"Password galat hai.",
     "auth/invalid-credential":"Email ya password galat hai.",
     "auth/email-already-in-use":"Ye email pehle se registered hai.",
-    "auth/weak-password":"Password kam se kam 6 characters ka rakho.",
+    "auth/weak-password":"Password kam se kam 6 characters rakho.",
     "auth/too-many-requests":"Bahut baar try kiya, thodi der baad karo.",
-    "auth/popup-closed-by-user":"Popup band ho gaya."
+    "auth/popup-closed-by-user":"Popup band ho gaya.",
+    "auth/unauthorized-domain":"Is domain ko Firebase me authorize karo."
   };
-  return map[c]||(e&&e.message)||"Kuchh galat hua.";
-}
-function showErr(t){const e=$("#aErr");e.textContent=t;e.classList.remove("hidden")}
-function clearErr(){$("#aErr").classList.add("hidden")}
-function openAuth(){$("#auth").classList.remove("hidden");clearErr()}
-$("#aSkip").onclick=e=>{e.preventDefault();$("#auth").classList.add("hidden")};
-$("#mIn").onclick=()=>{state.authMode="in";$("#mIn").classList.add("on");$("#mUp").classList.remove("on");$("#aGo").textContent="Login";$("#otpWrap").classList.add("hidden")};
-$("#mUp").onclick=()=>{state.authMode="up";$("#mUp").classList.add("on");$("#mIn").classList.remove("on");$("#aGo").textContent="Account banao";$("#otpWrap").classList.add("hidden")};
-$("#aForgot").onclick=async e=>{
-  e.preventDefault();
-  const em=$("#emIn").value.trim();
-  if(!em)return showErr("Pehle email daalo.");
-  const a=await initFB();
-  if(!a)return showErr("Firebase config nahi lagi hai.");
-  try{ await a.sendPasswordResetEmail(em);toast("Reset link email par bheja") }catch(err){ showErr(authErr(err)) }
-};
-$("#gGo").onclick=async()=>{
-  clearErr();
-  const a=await initFB();
-  if(!a)return showErr("Firebase config nahi lagi hai (code me FIREBASE_CONFIG bharo).");
-  try{
-    const p=new firebase.auth.GoogleAuthProvider();
-    await a.signInWithPopup(p);
-    $("#auth").classList.add("hidden");toast("Login ho gaya");
-  }catch(err){ showErr(authErr(err)) }
-};
-$("#aGo").onclick=async()=>{
-  clearErr();
-  const em=$("#emIn").value.trim(),pw=$("#pwIn").value;
-  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return showErr("Valid email daalo.");
-  if(pw.length<6)return showErr("Password kam se kam 6 characters.");
-  const a=await initFB();
-  if(!a)return showErr("Firebase config nahi lagi hai (code me FIREBASE_CONFIG bharo).");
-  try{
-    if(state.authMode==="up"){
-      const cred=await a.createUserWithEmailAndPassword(em,pw);
-      await cred.user.sendEmailVerification();
-      state.pendingEmail=em;
-      $("#otpWrap").classList.remove("hidden");
-      toast("Verify link email par bheja. Verify karke login karo.");
-      $("#aGo").textContent="Verify ho gaya, login";
-      state.authMode="in";$("#mIn").classList.add("on");$("#mUp").classList.remove("on");
-    }else{
-      const cred=await a.signInWithEmailAndPassword(em,pw);
-      if(!cred.user.emailVerified){
-        await cred.user.sendEmailVerification();
-        $("#otpWrap").classList.remove("hidden");
-        state.pendingEmail=em;
-        showErr("Email verify nahi hai. Link bhej diya, verify karke phir login dabao.");
-        return;
-      }
-      $("#auth").classList.add("hidden");toast("Welcome back");
-    }
-  }catch(err){ showErr(authErr(err)) }
-};
-$("#otpGo").onclick=async()=>{
-  const a=await initFB();if(!a||!a.currentUser)return showErr("Pehle login karo.");
-  try{ await a.currentUser.reload();
-    if(a.currentUser.emailVerified){$("#auth").classList.add("hidden");toast("Verify ho gaya")}
-    else showErr("Abhi verify nahi hua. Link kholo, phir yahan dabao.")
-  }catch(err){ showErr(authErr(err)) }
-};
-async function signOut(){
-  const a=await initFB();
-  if(a){try{await a.signOut()}catch(e){}}
-  state.user=null;LS.del("tn_avatar");paintAcc();renderProfile();
+  return m[(e&&e.code)||""]||(e&&e.message)||"Kuchh galat hua.";
 }
 
-/* ========================= premium sheet ========================= */
+let fbAuth=null,fbLoading=null;
+function ensureFB(){
+  if(fbAuth)return Promise.resolve(fbAuth);
+  if(fbLoading)return fbLoading;
+  fbLoading=new Promise((res,rej)=>{
+    const load=(src)=>new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
+    load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+      .then(()=>load("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"))
+      .then(()=>{
+        if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth=firebase.auth();
+        fbAuth.onAuthStateChanged(u=>{
+          state.user=u;paintAcc();
+          if(state.view==="profile")renderProfile();
+          if(u&&u.emailVerified)$("#auth").classList.add("hidden");
+        });
+        res(fbAuth);
+      }).catch(rej);
+  });
+  return fbLoading;
+}
+async function signOut(){
+  if(fbAuth){try{await fbAuth.signOut()}catch(e){}}
+  LS.del("tn_session");LS.del("tn_avatar");
+  state.user=null;paintAcc();
+  if(state.view==="profile")renderProfile();
+  toast("Sign out ho gaya");
+}
+
 function openPrem(){$("#premSheet").classList.remove("hidden")}
 $("#premClose").onclick=()=>$("#premSheet").classList.add("hidden");
 $("#premSheet").onclick=e=>{if(e.target.id==="premSheet")$("#premSheet").classList.add("hidden")};
 $("#redeemGo").onclick=()=>{
   const c=$("#redeemIn").value.trim().toUpperCase();
   if(!CODES[c])return toast("Code galat hai");
-  grantPrem(CODES[c]);
-  $("#premSheet").classList.add("hidden");
+  grantPrem(CODES[c]);$("#premSheet").classList.add("hidden");
   toast(CODES[c]+" din premium mil gaya");
   if(state.view==="profile")renderProfile();
 };
@@ -1720,18 +1796,15 @@ function renderList(){
   try{
     fillSetAud();
     history.replaceState({v:"home"},"");
+    const s=LS.get("tn_session",null);
+    if(s&&s.id){
+      const users=localUsers();
+      state.user={email:s.id,displayName:(users[s.id]||{}).name||""};
+    }
     paintAcc();
     go("home",false);
-    initFB().then(a=>{
-      if(!a){
-        const s=$("#authSub");
-        if(s)s.innerHTML="Firebase config code me nahi lagi hai. Abhi guest chalta hai.";
-      }
-    }).catch(()=>{});
-  }catch(e){
-    console.warn(e);
-    try{ go("home",false) }catch(_){}
-  }
+    if(FIREBASE_CONFIG.apiKey)ensureFB().catch(()=>{});
+  }catch(e){ console.warn(e); try{go("home",false)}catch(_){} }
 })();
 </script>
 </body>
