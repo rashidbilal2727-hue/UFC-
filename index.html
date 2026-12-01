@@ -514,7 +514,14 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 
 <script>
 "use strict";
-const FIREBASE_CONFIG = {apiKey:"",authDomain:"",projectId:"",appId:""};
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDVGAtuReLRVlw3hf0IQg6b45QLjVCxR98",
+  authDomain: "tunamovies-57d0d.firebaseapp.com",
+  projectId: "tunamovies-57d0d",
+  storageBucket: "tunamovies-57d0d.firebasestorage.app",
+  messagingSenderId: "21303535190",
+  appId: "1:21303535190:web:a20252ef12f9f2485f7df7"
+};
 const EMAILJS = {service:"",template:"",key:""};
 const PAYWALL = false;
 const CODES = {TUNA30:30, TUNA90:90, TUNA365:365, TUNAFREE:7};
@@ -712,7 +719,7 @@ function paintAcc(){
   const av=LS.get("tn_avatar","");
   if(av){b.innerHTML='<img src="'+av+'" style="width:100%;height:100%;object-fit:cover">';return}
   if(state.user&&state.user.photoURL){b.innerHTML='<img src="'+state.user.photoURL+'" style="width:100%;height:100%;object-fit:cover">';return}
-  const id=(state.user&&(state.user.phone||state.user.email))||"";
+  const id=(state.user&&(state.user.email||state.user.phone))||"";
   b.textContent=id?id[0].toUpperCase():"T";
 }
 
@@ -1552,7 +1559,7 @@ $("#avFile").onchange=async e=>{
   rd.readAsDataURL(f);e.target.value="";
 };
 
-/* ========================= AUTH (global, inline onclick) ========================= */
+/* ========================= AUTH ========================= */
 function users(){return LS.get("tn_users",{})}
 function newCode(){return String(Math.floor(100000+Math.random()*900000))}
 function showAuth(step){renderAuth(step||"welcome")}
@@ -1572,46 +1579,46 @@ function renderAuth(step){
   if(step==="welcome"){
     b.innerHTML='<div class="alogo">TUNA<span>movies</span></div>'+
       '<div class="atag">Duniya ki movies aur web series ek jagah. Audio dubbing, 4K, downloads.</div>'+
-      '<button type="button" class="wide red squish" onclick="renderAuth(\'phone\')">Mobile number se</button>'+
+      '<button type="button" class="wide red squish" onclick="renderAuth(\'email\')">Naya account banao</button>'+
       '<div style="height:9px"></div>'+
-      '<button type="button" class="wide gh2 squish" onclick="renderAuth(\'email\')">Email se</button>'+
+      '<button type="button" class="wide gh2 squish" onclick="renderAuth(\'email\')">Login karo</button>'+
       '<div class="or">ya</div>'+
       '<button type="button" class="gbtn squish" onclick="doGoogle()"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>Google se continue</button>'+
       '<div class="sub"><a href="#" onclick="doGuest();return false">Guest ke roop me chalao</a></div>';
     return;
   }
-  if(step==="phone"){
-    b.innerHTML='<div class="ahead">'+back+'<div><h2>Mobile number</h2><p>OTP se login / naya account</p></div></div>'+
-      '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
-      '<div class="fld"><label>10 digit mobile number</label><input id="phIn" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" autocomplete="tel"></div>'+
-      '<button type="button" class="wide red squish" onclick="doPhone()">OTP bhejo</button>'+
-      '<div class="sub">Number pehle se ho to seedha login ho jaoge.</div>';
-    return;
-  }
   if(step==="email"){
-    b.innerHTML='<div class="ahead">'+back+'<div><h2>Email</h2><p>Email aur password se</p></div></div>'+
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Email</h2><p>Login ya naya account</p></div></div>'+
       '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
       '<div class="fld"><label>Email</label><input id="emIn" type="email" inputmode="email" placeholder="naam@mail.com" autocomplete="email"></div>'+
-      '<div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="new-password"></div>'+
-      '<div class="fld"><label>Naam (optional)</label><input id="nmIn" placeholder="Aapka naam" autocomplete="name"></div>'+
-      '<button type="button" class="wide red squish" onclick="doEmail()">Aage badho</button>'+
-      '<div class="sub">Email pehle se ho to wahi password daalo.</div>';
+      '<div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="current-password"></div>'+
+      '<div class="fld"><label>Naam (naye account ke liye, optional)</label><input id="nmIn" placeholder="Aapka naam" autocomplete="name"></div>'+
+      '<button type="button" class="wide red squish" onclick="doEmail(\'in\')">Login</button>'+
+      '<div style="height:9px"></div>'+
+      '<button type="button" class="wide gh2 squish" onclick="doEmail(\'up\')">Naya account banao</button>'+
+      '<div class="sub"><a href="#" onclick="doForgot();return false">Password bhool gaya?</a></div>';
     return;
   }
   if(step==="verify"){
-    const u=users()[state.pending]||{};
-    b.innerHTML='<div class="ahead">'+back+'<div><h2>Code verify karo</h2><p>'+esc(state.pending||"")+'</p></div></div>'+
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Email verify karo</h2><p>'+esc(state.pending||"")+'</p></div></div>'+
       '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
-      '<div class="otpbox"><div class="otpn">'+(u.code||"------")+'</div><div class="otph">Ye aapka code hai. Niche already bhara hua hai \u2014 Verify dabao.</div></div>'+
-      '<div class="fld"><label>6 digit code</label><div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" value="'+(u.code||"")+'" autocomplete="one-time-code"><button type="button" class="wide red squish" style="width:auto;padding:0 20px" onclick="doVerify()">Verify</button></div></div>'+
-      '<button type="button" class="wide gh2 squish" onclick="doResend()">Naya code lo</button>'+
-      '<div class="sub">Verify hote hi andar aa jaoge.</div>';
+      '<div class="otpbox"><div class="otpn">&#9993;</div><div class="otph">Verify link aapke email par bhej diya hai. Mail kholo, link dabao, phir niche wala button dabao.</div></div>'+
+      '<button type="button" class="wide red squish" onclick="doVerify()">Verify ho gaya</button>'+
+      '<div style="height:9px"></div>'+
+      '<button type="button" class="wide gh2 squish" onclick="doResend()">Mail dobara bhejo</button>'+
+      '<div class="sub">Verify hote hi andar aa jaoge. Spam folder bhi dekh lo.</div>';
+    return;
+  }
+  if(step==="phone"){
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Mobile number</h2><p>Sirf is device par</p></div></div>'+
+      '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
+      '<div class="fld"><label>10 digit mobile number</label><input id="phIn" type="tel" inputmode="numeric" maxlength="10" placeholder="9876543210" autocomplete="tel"></div>'+
+      '<button type="button" class="wide red squish" onclick="doPhone()">OTP bhejo</button>';
     return;
   }
 }
 
 function doGuest(){closeAuth();go("home",false);toast("Guest mode")}
-
 function sendMail(email,code){
   if(!(EMAILJS.service&&EMAILJS.template&&EMAILJS.key))return;
   fetch("https://api.emailjs.com/api/v1.0/email/send",{
@@ -1627,74 +1634,106 @@ function startSession(key,name,type){
   toast("Welcome "+(name||""));
 }
 
-function doPhone(){
-  aClear();
-  const ph=($("#phIn").value||"").replace(/\D/g,"");
-  if(!/^[6-9]\d{9}$/.test(ph))return aMsg("Sahi 10 digit mobile number daalo");
-  const key="p:"+ph;
-  const u=users();
-  const code=newCode();
-  if(u[key]){u[key].code=code;LS.set("tn_users",u)}
-  else{u[key]={code:code,name:ph};LS.set("tn_users",u)}
-  state.pending=key;state.pendType="phone";
-  renderAuth("verify");
-  aMsg("Code taiyar hai, already bhara hua hai. Verify dabao.",true);
-}
-
-function doEmail(){
+async function doEmail(mode){
   aClear();
   const em=($("#emIn").value||"").trim().toLowerCase();
   const pw=$("#pwIn").value||"";
   const nm=($("#nmIn").value||"").trim();
   if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return aMsg("Sahi email daalo, jaise naam@gmail.com");
   if(pw.length<6)return aMsg("Password kam se kam 6 characters ka rakho");
-  const u=users();
-  const code=newCode();
-  if(u[em]){
-    if(u[em].pw&&u[em].pw!==pw)return aMsg("Is email par doosra password hai. Wahi daalo.");
-    u[em].code=code;LS.set("tn_users",u);
-  }else{
-    u[em]={pw:pw,code:code,name:nm||em.split("@")[0]};
-    LS.set("tn_users",u);
-  }
-  state.pending=em;state.pendType="email";
-  sendMail(em,code);
-  renderAuth("verify");
-  aMsg("Code taiyar hai, already bhara hua hai. Verify dabao.",true);
+
+  try{
+    await ensureFB();
+  }catch(e){ return aMsg("Internet ya Firebase band hai. Thodi der baad try karo.") }
+
+  try{
+    if(mode==="up"){
+      const cred=await fbAuth.createUserWithEmailAndPassword(em,pw);
+      if(nm)try{await cred.user.updateProfile({displayName:nm})}catch(e){}
+      await cred.user.sendEmailVerification();
+      state.pending=em;
+      renderAuth("verify");
+      aMsg("Account ban gaya. Verify mail bheja \u2014 link dabao, phir niche button.",true);
+    }else{
+      const cred=await fbAuth.signInWithEmailAndPassword(em,pw);
+      if(!cred.user.emailVerified){
+        await cred.user.sendEmailVerification();
+        state.pending=em;
+        renderAuth("verify");
+        aMsg("Pehle email verify karo. Mail bhej diya.",true);
+        return;
+      }
+      closeAuth();go("home",false);toast("Welcome back");
+    }
+  }catch(err){ aMsg(fbErr(err)) }
 }
 
-function doVerify(){
+async function doVerify(){
   aClear();
-  const u=users()[state.pending];
-  if(!u)return aMsg("Pehle number ya email daalo");
-  const got=($("#otpIn").value||"").replace(/\D/g,"");
-  if(got!==u.code)return aMsg("Code galat hai, dobara dekho");
-  u.verified=true;LS.set("tn_users",u);
-  startSession(state.pending,u.name,state.pendType);
+  if(!fbAuth||!fbAuth.currentUser)return aMsg("Pehle login karo");
+  try{
+    await fbAuth.currentUser.reload();
+    if(fbAuth.currentUser.emailVerified){
+      closeAuth();go("home",false);toast("Verify ho gaya");
+    }else{
+      aMsg("Abhi verify nahi hua. Mail me link kholo, phir dobara dabao.");
+    }
+  }catch(e){ aMsg(fbErr(e)) }
 }
 
-function doResend(){
+async function doResend(){
   aClear();
-  const u=users()[state.pending];
-  if(!u)return aMsg("Pehle number ya email daalo");
-  const code=newCode();u.code=code;LS.set("tn_users",u);
-  if(state.pendType==="email")sendMail(state.pending,code);
-  renderAuth("verify");
-  aMsg("Naya code bana. Verify dabao.",true);
+  if(!fbAuth||!fbAuth.currentUser)return aMsg("Pehle login karo");
+  try{ await fbAuth.currentUser.sendEmailVerification(); aMsg("Mail dobara bhej diya.",true) }
+  catch(e){ aMsg(fbErr(e)) }
+}
+
+async function doForgot(){
+  aClear();
+  const em=($("#emIn").value||"").trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return aMsg("Pehle upar email daalo, phir dabao");
+  try{
+    await ensureFB();
+    await fbAuth.sendPasswordResetEmail(em);
+    aMsg("Reset link bhej diya. Mail kholo, naya password banao, phir login karo.",true);
+  }catch(e){ aMsg(fbErr(e)) }
+}
+
+function doPhone(){
+  aClear();
+  const ph=($("#phIn").value||"").replace(/\D/g,"");
+  if(!/^[6-9]\d{9}$/.test(ph))return aMsg("Sahi 10 digit mobile number daalo");
+  const key="p:"+ph;
+  const u=users();const code=newCode();
+  if(u[key]){u[key].code=code;LS.set("tn_users",u)}
+  else{u[key]={code:code,name:ph};LS.set("tn_users",u)}
+  state.pending=key;state.pendType="phone";
+  startSession(key,u[key].name,"phone");
 }
 
 async function doGoogle(){
   aClear();
-  if(!FIREBASE_CONFIG.apiKey)return aMsg("Google login ke liye Firebase config chahiye. Mobile ya email se karo.");
+  try{ await ensureFB() }catch(e){ return aMsg("Internet ya Firebase band hai") }
   try{
-    await ensureFB();
     await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
     closeAuth();go("home",false);toast("Login ho gaya");
-  }catch(err){aMsg(fbErr(err))}
+  }catch(err){ aMsg(fbErr(err)) }
 }
 function fbErr(e){
-  const m={"auth/popup-closed-by-user":"Popup band ho gaya","auth/unauthorized-domain":"Is domain ko Firebase me authorize karo"};
-  return m[(e&&e.code)||""]||(e&&e.message)||"Google login fail";
+  const m={
+    "auth/invalid-email":"Email sahi nahi hai.",
+    "auth/user-not-found":"Is email ka account nahi hai. Naya account banao.",
+    "auth/wrong-password":"Password galat hai.",
+    "auth/invalid-credential":"Email ya password galat hai.",
+    "auth/email-already-in-use":"Ye email pehle se hai. Login karo.",
+    "auth/weak-password":"Password kam se kam 6 characters rakho.",
+    "auth/too-many-requests":"Bahut baar try kiya, 10 minute baad karo.",
+    "auth/popup-closed-by-user":"Popup band ho gaya.",
+    "auth/unauthorized-domain":"Ye domain Firebase me authorize nahi hai.",
+    "auth/operation-not-allowed":"Firebase me Email/Password enable karo.",
+    "auth/network-request-failed":"Internet check karo."
+  };
+  return m[(e&&e.code)||""]||(e&&e.message)||"Kuchh galat hua";
 }
 let fbAuth=null,fbLoad=null;
 function ensureFB(){
@@ -1707,7 +1746,10 @@ function ensureFB(){
       .then(()=>{
         if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth=firebase.auth();
-        fbAuth.onAuthStateChanged(u=>{if(u){state.user=u;paintAcc();closeAuth()}});
+        fbAuth.onAuthStateChanged(u=>{
+          if(u&&u.emailVerified){state.user=u;paintAcc();closeAuth();if(state.view==="profile")renderProfile()}
+          if(!u){state.user=null;paintAcc()}
+        });
         res(fbAuth);
       }).catch(rej);
   });
@@ -1806,14 +1848,11 @@ function renderList(){
   try{
     fillSetAud();
     history.replaceState({v:"home"},"");
-    const s=LS.get("tn_session",null);
-    if(s&&s.id){
-      const u=users()[s.id];
-      if(u&&u.verified)state.user=s.type==="phone"?{phone:s.id.replace(/^p:/,""),displayName:u.name}:{email:s.id,displayName:u.name};
-    }
     paintAcc();
     go("home",false);
-    if(!state.user)showAuth("welcome");
+    ensureFB().then(()=>{
+      setTimeout(()=>{ if(!state.user)showAuth("welcome") },900);
+    }).catch(()=>{ showAuth("welcome") });
   }catch(e){ console.warn(e); try{go("home",false)}catch(_){} }
 })();
 </script>
