@@ -64,7 +64,7 @@ body{
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block}
-input,select,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
+input,select,textarea{font-family:inherit;-webkit-user-select:text;user-select:text;font-size:16px}
 
 .ripple{position:relative;overflow:hidden}
 .rip{position:absolute;border-radius:50%;pointer-events:none;transform:scale(0);mix-blend-mode:screen;
@@ -87,7 +87,7 @@ input,select,textarea{font-family:inherit;-webkit-user-select:text;user-select:t
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 22px rgba(255,45,85,.45);border:1px solid rgba(255,255,255,.35);overflow:hidden}
 #sbar{margin:0 12px 10px;display:flex;gap:8px;padding:7px;border-radius:999px}
 #sbar input{flex:1;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.1);
-  border:1px solid var(--st2);color:#fff;font-size:15px;outline:none;min-height:46px}
+  border:1px solid var(--st2);color:#fff;outline:none;min-height:46px}
 #sbar input::placeholder{color:#98a0b2}
 
 #hero{position:relative;height:56vh;min-height:330px;margin:0 12px;border-radius:44px;overflow:hidden;
@@ -231,16 +231,16 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 .fld{margin-bottom:12px}
 .fld label{display:block;font-size:12px;color:#98a0b2;margin-bottom:6px;font-weight:750}
 .fld input,.fld select{width:100%;padding:14px 18px;border-radius:999px;background:rgba(255,255,255,.09);
-  border:1px solid var(--st2);color:#fff;font-size:15px;outline:none;min-height:48px}
-.fld input:focus{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.14)}
+  border:1px solid var(--st2);color:#fff;outline:none;min-height:50px}
+.fld input:focus{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.15)}
 .wide{width:100%;justify-content:center;padding:16px;border-radius:999px;font-weight:850;font-size:15px;min-height:52px}
 .red{background:linear-gradient(160deg,#ff2d55,#c2103a);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 30px rgba(255,45,85,.4)}
 .gh2{background:rgba(255,255,255,.1);border:1px solid var(--st2);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .sub{font-size:12px;color:#98a0b2;text-align:center;margin-top:13px;line-height:1.55}
-.err{color:#ff8b9c;font-size:12.5px;margin-bottom:10px;padding:10px 14px;border-radius:16px;
-  background:rgba(255,45,85,.14);border:1px solid rgba(255,45,85,.35);line-height:1.45}
-.okmsg{color:#7ee7a8;font-size:12.5px;margin-bottom:10px;padding:10px 14px;border-radius:16px;
-  background:rgba(31,191,106,.14);border:1px solid rgba(31,191,106,.35);line-height:1.45}
+.err{color:#ff8b9c;font-size:12.5px;margin-bottom:10px;padding:11px 15px;border-radius:18px;
+  background:rgba(255,45,85,.16);border:1px solid rgba(255,45,85,.4);line-height:1.45}
+.okmsg{color:#7ee7a8;font-size:12.5px;margin-bottom:10px;padding:11px 15px;border-radius:18px;
+  background:rgba(31,191,106,.16);border:1px solid rgba(31,191,106,.4);line-height:1.45}
 
 #ctl{position:fixed;inset:0;z-index:130;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:flex-end;animation:fade .2s}
 #ctl .in{width:100%;max-height:76vh;overflow-y:auto;border-radius:42px 42px 0 0;padding:14px 14px calc(22px + env(safe-area-inset-bottom));animation:up .3s cubic-bezier(.2,.9,.2,1)}
@@ -319,21 +319,33 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
   transition:opacity .28s,transform .28s cubic-bezier(.2,.9,.2,1)}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
-#auth{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:20px;
-  background:rgba(4,4,10,.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-#auth .box{width:100%;max-width:370px;padding:26px;border-radius:46px;max-height:92vh;overflow-y:auto}
-#auth h2{margin:0 0 5px;font-size:25px;font-weight:900;letter-spacing:-.8px}
-#auth .s{font-size:13px;color:#98a0b2;margin-bottom:19px;line-height:1.5}
-.sw{display:flex;gap:8px;margin-bottom:17px;padding:5px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--st2)}
-.sw button{flex:1;padding:12px;border-radius:999px;font-size:13px;font-weight:800;color:#98a0b2;transition:all .28s}
-.sw button.on{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.8));color:#08080d;box-shadow:0 8px 20px rgba(255,255,255,.25)}
+/* ===== AUTH full page ===== */
+#auth{position:fixed;inset:0;z-index:125;overflow-y:auto;
+  background:radial-gradient(120% 80% at 50% 0%,rgba(255,45,85,.16),transparent 60%),#06060b;
+  padding:calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:center}
+.awrap{width:100%;max-width:410px;margin:auto}
+.acard{padding:28px 20px 22px;border-radius:46px}
+.alogo{font-size:27px;font-weight:900;letter-spacing:-1.1px;margin-bottom:9px}
+.alogo span{background:linear-gradient(100deg,#ff2d55,#ff8a3d 60%,#ffd66b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.atag{font-size:13px;color:#a9b0c0;line-height:1.6;margin-bottom:22px}
+.ahead{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ahead .bk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.ahead .bk svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ahead h2{margin:0;font-size:21px;font-weight:900;letter-spacing:-.7px}
+.ahead p{margin:2px 0 0;font-size:12px;color:#98a0b2}
+.otpbox{margin:4px 0 14px;padding:18px;border-radius:28px;text-align:center;
+  background:rgba(255,255,255,.09);border:1px dashed rgba(255,255,255,.3)}
+.otpn{font-size:34px;font-weight:900;letter-spacing:11px;color:#fff;padding-left:11px}
+.otph{font-size:11.5px;color:#98a0b2;margin-top:7px;line-height:1.5}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:14px;border-radius:999px;
-  background:#fff;color:#111;font-weight:800;font-size:14px;margin-bottom:14px;min-height:50px}
+  background:#fff;color:#111;font-weight:800;font-size:14px;min-height:52px}
 .gbtn svg{width:18px;height:18px}
-.or{display:flex;align-items:center;gap:10px;color:#6f7787;font-size:11px;margin:14px 0}
+.or{display:flex;align-items:center;gap:10px;color:#6f7787;font-size:11px;margin:16px 0}
 .or:before,.or:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.13)}
 #otpRow{display:flex;gap:8px}
-#otpRow input{flex:1;letter-spacing:6px;text-align:center;font-weight:800;font-size:18px}
+#otpRow input{flex:1;letter-spacing:7px;text-align:center;font-weight:900;font-size:19px}
 
 .prem{display:flex;flex-direction:column;gap:10px;padding:4px 0 10px}
 .plan{display:flex;align-items:center;gap:12px;padding:16px;border-radius:30px;
@@ -434,7 +446,7 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
 <div id="premSheet" class="sheet hidden">
   <div class="in lg">
     <h3>TUNAmovies Premium</h3>
-    <div class="sub" style="text-align:left;margin:0 0 14px">Bina ads, 4K, download. (Abhi free hai, baad me lagega.)</div>
+    <div class="sub" style="text-align:left;margin:0 0 14px">Bina ads, 4K, download. (Abhi free hai.)</div>
     <div class="prem">
       <div class="plan"><div class="in2"><div class="nm">1 mahina</div><div class="ds">Sab kuchh, 30 din</div></div><div class="pr">&#8377;49</div></div>
       <div class="plan"><div class="in2"><div class="nm">3 mahine</div><div class="ds">Sab kuchh, 90 din</div></div><div class="pr">&#8377;129</div></div>
@@ -486,40 +498,14 @@ body.fs.rot #stage{position:fixed;top:50%;left:50%;width:100vh;height:100vw;marg
   </div>
 </div>
 
-<div id="auth" class="hidden">
-  <div class="box lg">
-    <h2 id="authTitle">Login</h2>
-    <div class="s" id="authSub">Account banao ya login karo.</div>
-    <div id="aErr" class="err hidden"></div>
-    <div id="aOk" class="okmsg hidden"></div>
-    <button class="gbtn squish" id="gGo">
-      <svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>
-      Google se continue
-    </button>
-    <div class="or">ya email se</div>
-    <div class="sw"><button id="mIn" class="on">Login</button><button id="mUp">Naya account</button></div>
-    <div class="fld"><label>Email</label><input id="emIn" type="email" placeholder="you@mail.com" autocomplete="email" inputmode="email"></div>
-    <div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="current-password"></div>
-    <div id="otpWrap" class="hidden">
-      <div class="fld"><label id="otpLbl">Email par aaya 6 digit code</label>
-        <div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code"><button class="wide red squish" style="width:auto;padding:0 20px" id="otpGo">Verify</button></div>
-      </div>
-      <button class="wide gh2 squish" style="margin-bottom:12px" id="otpResend">Code dobara bhejo</button>
-    </div>
-    <button class="wide red squish" id="aGo">Login</button>
-    <div class="sub"><a href="#" id="aForgot">Password bhool gaya?</a> &#183; <a href="#" id="aSkip">Guest</a></div>
-  </div>
-</div>
+<div id="auth" class="hidden"><div class="awrap"><div class="acard lg" id="authBody"></div></div></div>
 
 <div id="toast"></div>
 
 <script>
 "use strict";
-/* Firebase config (khaali chhodo to device wala login chalega) */
 const FIREBASE_CONFIG = {apiKey:"",authDomain:"",projectId:"",appId:""};
-/* EmailJS (OTP asli email par bhejne ke liye; khaali ho to code screen par dikhega) */
 const EMAILJS = {service:"",template:"",key:""};
-/* premium paywall abhi band */
 const PAYWALL = false;
 const CODES = {TUNA30:30, TUNA90:90, TUNA365:365, TUNAFREE:7};
 
@@ -532,8 +518,7 @@ const PROXIES=[
   u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u),
   u=>"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(u),
   u=>"https://api.cors.lol/?url="+encodeURIComponent(u),
-  u=>"https://corsproxy.io/?url="+encodeURIComponent(u),
-  u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u)
+  u=>"https://corsproxy.io/?url="+encodeURIComponent(u)
 ];
 
 const state={
@@ -544,7 +529,7 @@ const state={
   healthy:false, mode:"play", frame:null, token:0, trackOpts:null,
   liveWhen:"live", liveSport:"all", liveCache:null,
   dlQ:"1080", dlA:"", dlBusy:false, dlUrl:"", dlTitle:"", dlCtx:null, dlStream:"",
-  user:null, authMode:"in", pending:null
+  user:null, step:"welcome", pending:null
 };
 
 const FALLBACK=["hi","en","ta","te","ml","bn","mr","pa","gu","ur","es","fr","de","ru","ar","tr","id","ja","ko","zh","pt","it"];
@@ -602,7 +587,7 @@ function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clea
 
 function premUntil(){const p=LS.get("tn_prem",0);return typeof p==="number"?p:0}
 function isPremium(){return !PAYWALL||premUntil()>Date.now()}
-function grantPrem(days){LS.set("tn_prem",Date.now()+days*86400000);paintAds();paintAcc()}
+function grantPrem(d){LS.set("tn_prem",Date.now()+d*86400000);paintAds();paintAcc()}
 
 document.addEventListener("pointerdown",e=>{
   const t=e.target.closest(".ripple");
@@ -740,7 +725,6 @@ window.addEventListener("popstate",()=>{
   if(!$("#ctl").classList.contains("hidden")){$("#ctl").classList.add("hidden");return}
   if(!$("#dlSheet").classList.contains("hidden")){$("#dlSheet").classList.add("hidden");return}
   if(!$("#premSheet").classList.contains("hidden")){$("#premSheet").classList.add("hidden");return}
-  if(!$("#auth").classList.contains("hidden")){$("#auth").classList.add("hidden");return}
   if(state.view!=="home"){go("home",false);return}
 });
 
@@ -768,7 +752,7 @@ const ROWS=[
 
 function paintAds(){
   const s=$("#adSlot");if(!s)return;
-  if(!PAYWALL){s.classList.remove("hidden")}
+  s.classList.remove("hidden");
   if(!s.dataset.done){
     s.dataset.done="1";
     s.innerHTML='<div><b>ADVERTISEMENT</b>Yahan ad lagega</div>';
@@ -804,19 +788,6 @@ function renderHome(){
   try{
     setupBanner(m);
     const ad=el("div","lg");ad.id="adSlot";m.appendChild(ad);paintAds();
-
-    const cw=Object.entries(state.prog).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
-    if(cw.length){
-      const r=el("div","row");r.appendChild(el("h2",null,"Continue Watching"));
-      const st=el("div","strip");
-      cw.forEach(([id,p])=>{
-        const c=el("div","card squish");
-        c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" src="'+esc(img(p.poster))+'"></div><div class="t">'+esc(p.name||"")+'</div>';
-        c.onclick=()=>openDetail(p.type||"movie",id,p.s,p.e);
-        st.appendChild(c);
-      });
-      r.appendChild(st);m.appendChild(r);
-    }
 
     const heroHost=el("div");
     const h=el("div");h.id="hero";
@@ -1018,6 +989,20 @@ async function openDetail(type,id,startS,startE,stub){
   history.pushState({detail:1},"");
 }
 
+/* history */
+function pushHist(type,id,name,poster){
+  const k=(state.user&&state.user.email)||"guest";
+  const all=LS.get("tn_hist",{});
+  const arr=(all[k]||[]).filter(x=>x.id!==id);
+  arr.unshift({id,type,name,poster,t:Date.now()});
+  all[k]=arr.slice(0,60);
+  LS.set("tn_hist",all);
+}
+function getHist(){
+  const k=(state.user&&state.user.email)||"guest";
+  return (LS.get("tn_hist",{})[k])||[];
+}
+
 function play(type,id,s,e){
   if(!state.tmdb){toast("Is title ka TMDB id nahi mila, thodi der baad try karo");return}
   const it=state.item&&state.item.id===id?state.item:null;
@@ -1028,6 +1013,7 @@ function play(type,id,s,e){
   state.sub=state.set.sub||"off";
   const saved=state.prog[id];
   state.pos=(saved&&saved.s===s&&saved.e===e&&saved.pos)?saved.pos:0;
+  pushHist(type,id,name,(state.item||{}).poster);
 
   $("#pl").classList.remove("hidden");
   $("#plStuck").classList.add("hidden");
@@ -1462,7 +1448,7 @@ async function renderProfile(){
   p.innerHTML='<div class="big">'+(imgSrc?'<img src="'+imgSrc+'">':(u&&u.email?esc(u.email[0].toUpperCase()):"G"))+
     '<button class="cam squish" id="avPick"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v10H4z"/><circle cx="12" cy="13" r="3"/></svg></button></div>'+
     '<div><div class="nm">'+(u?(esc(u.displayName||u.email||"User"))+(isPremium()&&premUntil()>Date.now()?' <span class="pro-badge">PRO</span>':""):"Guest")+'</div>'+
-    '<div class="em">'+(u?esc(u.email||""):"Login karo list save karne ke liye")+'</div></div>';
+    '<div class="em">'+(u?esc(u.email||""):"Login karo list aur history save karne ke liye")+'</div></div>';
   m.appendChild(p);
   $("#avPick",p).onclick=()=>$("#avFile").click();
 
@@ -1482,15 +1468,41 @@ async function renderProfile(){
       if(act==="up")$("#upSheet").classList.remove("hidden");
       else if(act==="list")go("list");
       else if(act==="set")openSettings();
-      else if(act==="auth"){if(u)signOut();else openAuth()}
+      else if(act==="auth"){if(u)signOut();else showAuth()}
     };
     menu.appendChild(b);
   });
   m.appendChild(menu);
+
+  /* HISTORY */
+  const hist=getHist();
+  const hh=el("div");hh.style.cssText="display:flex;align-items:center;gap:9px;padding:20px 18px 0";
+  hh.innerHTML='<h3 class="sec" style="padding:0">History</h3>';
+  if(hist.length){
+    const cl=el("button","retry","Clear");
+    cl.style.margin="0 0 0 auto";
+    cl.onclick=()=>{
+      const k=(state.user&&state.user.email)||"guest";
+      const all=LS.get("tn_hist",{});all[k]=[];LS.set("tn_hist",all);renderProfile();
+    };
+    hh.appendChild(cl);
+  }
+  m.appendChild(hh);
+  if(!hist.length){m.appendChild(el("div","empty","Abhi kuchh dekha nahi."))}
+  else{
+    const g=el("div","grid");m.appendChild(g);
+    hist.forEach(it=>{
+      const c=el("div");
+      c.innerHTML='<div class="ph">'+(it.poster?'<img loading="lazy" decoding="async" src="'+esc(it.poster)+'">':'<div style="position:absolute;inset:0;background:'+grad(it.name||"x")+'"></div>')+'</div><div class="t">'+esc(it.name||"")+'</div>';
+      c.onclick=()=>openDetail(it.type||"movie",it.id);
+      g.appendChild(c);
+    });
+  }
+
   m.appendChild(el("h3","sec","My Uploads"));
   const up=await getUploads();
   if(!up.length){m.appendChild(el("div","empty","Abhi kuchh upload nahi kiya."));return}
-  const g=el("div","upg");m.appendChild(g);
+  const g2=el("div","upg");m.appendChild(g2);
   up.forEach(o=>{
     const c=el("div");
     c.innerHTML='<div class="ph"><img src="'+esc(o.thumb||"")+'"><span class="pic2">'+
@@ -1503,7 +1515,7 @@ async function renderProfile(){
         w.onclick=()=>w.remove();document.body.appendChild(w);
       }else openStream(o.url,o.name);
     };
-    g.appendChild(c);
+    g2.appendChild(c);
   });
 }
 $("#avFile").onchange=async e=>{
@@ -1528,197 +1540,194 @@ $("#avFile").onchange=async e=>{
 };
 
 /* ========================= AUTH ========================= */
-function showErr(t){const e=$("#aErr");e.textContent=t;e.classList.remove("hidden");$("#aOk").classList.add("hidden")}
-function showOk(t){const e=$("#aOk");e.textContent=t;e.classList.remove("hidden");$("#aErr").classList.add("hidden")}
-function clearMsg(){$("#aErr").classList.add("hidden");$("#aOk").classList.add("hidden")}
-function openAuth(){clearMsg();$("#auth").classList.remove("hidden")}
-
-function localUsers(){return LS.get("tn_users",{})}
+function users(){return LS.get("tn_users",{})}
 function newCode(){return String(Math.floor(100000+Math.random()*900000))}
-async function sendCode(email,code){
-  if(EMAILJS.service&&EMAILJS.template&&EMAILJS.key){
-    try{
-      await fetch("https://api.emailjs.com/api/v1.0/email/send",{
-        method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,
-          user_id:EMAILJS.key,template_params:{to_email:email,code:code,app:"TUNAmovies"}})
-      });
-      showOk("Code aapke email par bhej diya: "+email);
-      return true;
-    }catch(e){}
+function showAuth(step){renderAuth(step||"welcome")}
+function closeAuth(){$("#auth").classList.add("hidden")}
+function aMsg(t,ok){const b=$("#authBody");const d=b.querySelector(ok?".okmsg":".err");if(!d)return;
+  d.textContent=t;d.classList.remove("hidden");
+  const o=b.querySelector(ok?".err":".okmsg");if(o)o.classList.add("hidden")}
+function aClear(){const b=$("#authBody");b.querySelectorAll(".err,.okmsg").forEach(x=>x.classList.add("hidden"))}
+
+function renderAuth(step){
+  state.step=step;
+  const b=$("#authBody");
+  const back='<button class="bk squish" data-a="welcome"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></svg></button>';
+  if(step==="welcome"){
+    b.innerHTML='<div class="alogo">TUNA<span>movies</span></div>'+
+      '<div class="atag">Duniya ki movies aur web series ek jagah. Audio dubbing, 4K, downloads.</div>'+
+      '<button class="wide red squish" data-a="signup">Naya account banao</button>'+
+      '<div style="height:9px"></div>'+
+      '<button class="wide gh2 squish" data-a="login">Login karo</button>'+
+      '<div class="or">ya</div>'+
+      '<button class="gbtn squish" data-a="google"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.2.5 24 .5 14.6.5 6.5 5.9 2.6 13.8l7.8 6c1.9-5.6 7.1-9.6 13.6-9.6z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.2a14.6 14.6 0 0 1 0-8.4l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.6z"/><path fill="#34A853" d="M24 47.5c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2 1.4-4.7 2.4-8.2 2.4-6.5 0-11.7-4-13.6-9.5l-7.8 6.6C6.5 42.1 14.6 47.5 24 47.5z"/></svg>Google se continue</button>'+
+      '<div class="sub"><a href="#" data-a="guest">Guest ke roop me chalao</a></div>';
+    return;
   }
-  showOk("Demo mode: aapka code hai "+code);
-  toast("OTP: "+code);
-  return false;
+  if(step==="signup"){
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Naya account</h2><p>Email verify hoga, phir login</p></div></div>'+
+      '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
+      '<div class="fld"><label>Email</label><input id="emIn" type="email" inputmode="email" placeholder="naam@mail.com" autocomplete="email"></div>'+
+      '<div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="min 6 characters" autocomplete="new-password"></div>'+
+      '<div class="fld"><label>Naam (optional)</label><input id="nmIn" placeholder="Aapka naam" autocomplete="name"></div>'+
+      '<button class="wide red squish" data-a="doSignup">Account banao</button>'+
+      '<div class="sub">Account bana ke aap list, history aur premium paoge.</div>';
+    return;
+  }
+  if(step==="login"){
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Login</h2><p>Apne account me aao</p></div></div>'+
+      '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
+      '<div class="fld"><label>Email</label><input id="emIn" type="email" inputmode="email" placeholder="naam@mail.com" autocomplete="email"></div>'+
+      '<div class="fld"><label>Password</label><input id="pwIn" type="password" placeholder="Password" autocomplete="current-password"></div>'+
+      '<button class="wide red squish" data-a="doLogin">Login</button>'+
+      '<div class="sub"><a href="#" data-a="forgot">Password bhool gaya?</a></div>';
+    return;
+  }
+  if(step==="verify"){
+    const u=users()[state.pending]||{};
+    b.innerHTML='<div class="ahead">'+back+'<div><h2>Email verify karo</h2><p>'+esc(state.pending||"")+'</p></div></div>'+
+      '<div class="err hidden"></div><div class="okmsg hidden"></div>'+
+      '<div class="otpbox"><div class="otpn">'+(u.code||"------")+'</div><div class="otph">Ye aapka verification code hai. Niche wahi daalo.</div></div>'+
+      '<div class="fld"><label>6 digit code</label><div id="otpRow"><input id="otpIn" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="one-time-code"><button class="wide red squish" style="width:auto;padding:0 20px" data-a="doVerify">Verify</button></div></div>'+
+      '<button class="wide gh2 squish" data-a="resend">Code dobara bhejo</button>'+
+      '<div class="sub">Verify hote hi account ban jayega aur login ho jayega.</div>';
+    return;
+  }
 }
 
-$("#aSkip").onclick=e=>{e.preventDefault();$("#auth").classList.add("hidden")};
-$("#mIn").onclick=()=>{state.authMode="in";$("#mIn").classList.add("on");$("#mUp").classList.remove("on");
-  $("#aGo").textContent="Login";$("#authTitle").textContent="Login";$("#otpWrap").classList.add("hidden");clearMsg()};
-$("#mUp").onclick=()=>{state.authMode="up";$("#mUp").classList.add("on");$("#mIn").classList.remove("on");
-  $("#aGo").textContent="Account banao";$("#authTitle").textContent="Naya account";$("#otpWrap").classList.add("hidden");clearMsg()};
+/* ek hi delegated handler — kuchh bhi miss nahi hota */
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-a]");
+  if(!t)return;
+  e.preventDefault();
+  const a=t.dataset.a;
 
-$("#aGo").onclick=async()=>{
-  clearMsg();
-  const em=$("#emIn").value.trim().toLowerCase();
-  const pw=$("#pwIn").value;
-  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return showErr("Valid email daalo (jaise naam@mail.com).");
-  if(pw.length<6)return showErr("Password kam se kam 6 characters ka rakho.");
+  if(a==="welcome"){renderAuth("welcome");return}
+  if(a==="signup"){renderAuth("signup");return}
+  if(a==="login"){renderAuth("login");return}
+  if(a==="guest"){closeAuth();go("home",false);toast("Guest mode");return}
+  if(a==="resend"){doResend();return}
+  if(a==="forgot"){doForgot();return}
+  if(a==="google"){doGoogle();return}
+  if(a==="doSignup"){doSignup();return}
+  if(a==="doLogin"){doLogin();return}
+  if(a==="doVerify"){doVerify();return}
+});
 
-  /* Firebase ho to wahi */
-  if(FIREBASE_CONFIG.apiKey){
-    try{
-      await ensureFB();
-      if(state.authMode==="up"){
-        const cred=await fbAuth.createUserWithEmailAndPassword(em,pw);
-        await cred.user.sendEmailVerification();
-        state.pending=em;
-        $("#otpWrap").classList.remove("hidden");
-        $("#otpLbl").textContent="Email par aaya verify link/code";
-        showOk("Verify link "+em+" par bheja. Verify karke niche dabao.");
-        return;
-      }
-      const cred=await fbAuth.signInWithEmailAndPassword(em,pw);
-      if(!cred.user.emailVerified){
-        await cred.user.sendEmailVerification();
-        $("#otpWrap").classList.remove("hidden");
-        showErr("Email verify nahi hai. Link bhej diya.");
-        return;
-      }
-      $("#auth").classList.add("hidden");toast("Welcome back");
-    }catch(err){ showErr(fbErr(err)) }
-    return;
-  }
+function sendMail(email,code){
+  if(!(EMAILJS.service&&EMAILJS.template&&EMAILJS.key))return;
+  fetch("https://api.emailjs.com/api/v1.0/email/send",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({service_id:EMAILJS.service,template_id:EMAILJS.template,user_id:EMAILJS.key,
+      template_params:{to_email:email,code:code,app:"TUNAmovies"}})
+  }).catch(()=>{});
+}
 
-  /* Device wala login */
-  const users=localUsers();
-  if(state.authMode==="up"){
-    if(users[em])return showErr("Ye email pehle se registered hai. Login karo.");
-    const code=newCode();
-    users[em]={pw:pw,verified:false,code:code,name:em.split("@")[0]};
-    LS.set("tn_users",users);
-    state.pending=em;
-    $("#otpWrap").classList.remove("hidden");
-    $("#otpLbl").textContent="Verification code";
-    $("#otpIn").value="";
-    await sendCode(em,code);
-    $("#aGo").textContent="Code verify karo";
-    state.authMode="otp";
-    return;
-  }
-  if(state.authMode==="otp"){
-    const u=users[state.pending];
-    if(!u)return showErr("Pehle sign up karo.");
-    if($("#otpIn").value.trim()!==u.code)return showErr("Code galat hai.");
-    u.verified=true;LS.set("tn_users",users);
-    LS.set("tn_session",{id:state.pending});
-    state.user={email:state.pending,displayName:u.name};
-    paintAcc();$("#auth").classList.add("hidden");toast("Account ban gaya");
-    if(state.view==="profile")renderProfile();
-    return;
-  }
-  /* login */
-  if(!users[em])return showErr("Is email ka account nahi hai. Naya account banao.");
-  if(users[em].pw!==pw)return showErr("Password galat hai.");
-  if(!users[em].verified){
-    const code=newCode();users[em].code=code;LS.set("tn_users",users);
-    state.pending=em;$("#otpWrap").classList.remove("hidden");
-    $("#otpLbl").textContent="Verification code";$("#otpIn").value="";
-    await sendCode(em,code);
-    state.authMode="otp";$("#aGo").textContent="Code verify karo";
-    return;
+function doSignup(){
+  aClear();
+  const em=($("#emIn").value||"").trim().toLowerCase();
+  const pw=$("#pwIn").value||"";
+  const nm=($("#nmIn").value||"").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return aMsg("Sahi email daalo, jaise naam@gmail.com");
+  if(pw.length<6)return aMsg("Password kam se kam 6 characters ka rakho");
+  const u=users();
+  if(u[em])return aMsg("Ye email pehle se hai. Login karo.");
+  const code=newCode();
+  u[em]={pw:pw,code:code,name:nm||em.split("@")[0]};
+  LS.set("tn_users",u);
+  state.pending=em;
+  sendMail(em,code);
+  renderAuth("verify");
+  aMsg("Code taiyar hai. Verify karke account ban jayega.",true);
+}
+
+function doVerify(){
+  aClear();
+  const u=users()[state.pending];
+  if(!u)return aMsg("Pehle sign up karo.");
+  if(($("#otpIn").value||"").trim()!==u.code)return aMsg("Code galat hai, dobara dekho.");
+  u.verified=true;LS.set("tn_users",u);
+  LS.set("tn_session",{id:state.pending});
+  state.user={email:state.pending,displayName:u.name};
+  paintAcc();closeAuth();go("home",false);
+  toast("Account ban gaya. Welcome "+u.name);
+}
+
+function doLogin(){
+  aClear();
+  const em=($("#emIn").value||"").trim().toLowerCase();
+  const pw=$("#pwIn").value||"";
+  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em))return aMsg("Sahi email daalo");
+  const u=users();
+  if(!u[em])return aMsg("Is email ka account nahi hai. Naya account banao.");
+  if(u[em].pw!==pw)return aMsg("Password galat hai");
+  if(!u[em].verified){
+    const code=newCode();u[em].code=code;LS.set("tn_users",u);
+    state.pending=em;sendMail(em,code);
+    renderAuth("verify");aMsg("Pehle email verify karo",true);return;
   }
   LS.set("tn_session",{id:em});
-  state.user={email:em,displayName:users[em].name};
-  paintAcc();$("#auth").classList.add("hidden");toast("Welcome back");
-  if(state.view==="profile")renderProfile();
-};
+  state.user={email:em,displayName:u[em].name};
+  paintAcc();closeAuth();go("home",false);toast("Welcome back");
+}
 
-$("#otpResend").onclick=async()=>{
-  if(!state.pending)return showErr("Pehle email daalo.");
-  if(FIREBASE_CONFIG.apiKey&&fbAuth&&fbAuth.currentUser){
-    try{await fbAuth.currentUser.sendEmailVerification();showOk("Link dobara bhej diya")}catch(e){showErr(fbErr(e))}
-    return;
-  }
-  const users=localUsers();const u=users[state.pending];
-  if(!u)return showErr("Account nahi mila.");
-  const code=newCode();u.code=code;LS.set("tn_users",users);
-  await sendCode(state.pending,code);
-};
-$("#otpGo").onclick=async()=>{
-  clearMsg();
-  if(FIREBASE_CONFIG.apiKey&&fbAuth&&fbAuth.currentUser){
-    try{await fbAuth.currentUser.reload();
-      if(fbAuth.currentUser.emailVerified){$("#auth").classList.add("hidden");toast("Verify ho gaya")}
-      else showErr("Abhi verify nahi hua. Link kholo phir dabao.");
-    }catch(e){showErr(fbErr(e))}
-    return;
-  }
-  $("#aGo").click();
-};
-$("#aForgot").onclick=async e=>{
-  e.preventDefault();clearMsg();
-  const em=$("#emIn").value.trim().toLowerCase();
-  if(!em)return showErr("Pehle email daalo.");
-  if(FIREBASE_CONFIG.apiKey){
-    try{await ensureFB();await fbAuth.sendPasswordResetEmail(em);showOk("Reset link email par bheja")}
-    catch(err){showErr(fbErr(err))}
-    return;
-  }
-  const users=localUsers();
-  if(!users[em])return showErr("Is email ka account nahi hai.");
-  showOk("Is device par password reset nahi hota. Naya account banao ya wahi password yaad karo.");
-};
-$("#gGo").onclick=async()=>{
-  clearMsg();
-  if(!FIREBASE_CONFIG.apiKey)return showErr("Google login ke liye Firebase config code me bharo. Tab tak email se login karo.");
+function doResend(){
+  aClear();
+  const u=users()[state.pending];
+  if(!u)return aMsg("Account nahi mila");
+  const code=newCode();u.code=code;LS.set("tn_users",u);
+  sendMail(state.pending,code);
+  renderAuth("verify");aMsg("Naya code bhej diya",true);
+}
+
+function doForgot(){
+  aClear();
+  const em=($("#emIn").value||"").trim().toLowerCase();
+  if(!em)return aMsg("Pehle email daalo");
+  const u=users();
+  if(!u[em])return aMsg("Is email ka account nahi hai");
+  const code=newCode();u[em].code=code;LS.set("tn_users",u);
+  state.pending=em;sendMail(em,code);
+  renderAuth("verify");aMsg("Naya code bhej diya. Verify karke login ho jaoge.",true);
+}
+
+async function doGoogle(){
+  aClear();
+  if(!FIREBASE_CONFIG.apiKey)return aMsg("Google login ke liye Firebase config bharo. Tab tak email se karo.");
   try{
     await ensureFB();
     await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-    $("#auth").classList.add("hidden");toast("Login ho gaya");
-  }catch(err){showErr(fbErr(err))}
-};
-function fbErr(e){
-  const m={
-    "auth/invalid-email":"Email sahi nahi hai.",
-    "auth/user-not-found":"Is email ka account nahi hai.",
-    "auth/wrong-password":"Password galat hai.",
-    "auth/invalid-credential":"Email ya password galat hai.",
-    "auth/email-already-in-use":"Ye email pehle se registered hai.",
-    "auth/weak-password":"Password kam se kam 6 characters rakho.",
-    "auth/too-many-requests":"Bahut baar try kiya, thodi der baad karo.",
-    "auth/popup-closed-by-user":"Popup band ho gaya.",
-    "auth/unauthorized-domain":"Is domain ko Firebase me authorize karo."
-  };
-  return m[(e&&e.code)||""]||(e&&e.message)||"Kuchh galat hua.";
+    closeAuth();go("home",false);toast("Login ho gaya");
+  }catch(err){aMsg(fbErr(err))}
 }
-
-let fbAuth=null,fbLoading=null;
+function fbErr(e){
+  const m={"auth/popup-closed-by-user":"Popup band ho gaya","auth/unauthorized-domain":"Is domain ko Firebase me authorize karo"};
+  return m[(e&&e.code)||""]||(e&&e.message)||"Google login fail";
+}
+let fbAuth=null,fbLoad=null;
 function ensureFB(){
   if(fbAuth)return Promise.resolve(fbAuth);
-  if(fbLoading)return fbLoading;
-  fbLoading=new Promise((res,rej)=>{
-    const load=(src)=>new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)});
-    load("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
-      .then(()=>load("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"))
+  if(fbLoad)return fbLoad;
+  fbLoad=new Promise((res,rej)=>{
+    const ld=s=>new Promise((ok,bad)=>{const x=document.createElement("script");x.src=s;x.onload=ok;x.onerror=bad;document.head.appendChild(x)});
+    ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js")
+      .then(()=>ld("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"))
       .then(()=>{
         if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth=firebase.auth();
         fbAuth.onAuthStateChanged(u=>{
-          state.user=u;paintAcc();
-          if(state.view==="profile")renderProfile();
-          if(u&&u.emailVerified)$("#auth").classList.add("hidden");
+          if(u){state.user=u;paintAcc();closeAuth()}
         });
         res(fbAuth);
       }).catch(rej);
   });
-  return fbLoading;
+  return fbLoad;
 }
 async function signOut(){
   if(fbAuth){try{await fbAuth.signOut()}catch(e){}}
   LS.del("tn_session");LS.del("tn_avatar");
   state.user=null;paintAcc();
-  if(state.view==="profile")renderProfile();
+  showAuth("welcome");
   toast("Sign out ho gaya");
 }
 
@@ -1798,11 +1807,12 @@ function renderList(){
     history.replaceState({v:"home"},"");
     const s=LS.get("tn_session",null);
     if(s&&s.id){
-      const users=localUsers();
-      state.user={email:s.id,displayName:(users[s.id]||{}).name||""};
+      const u=users()[s.id];
+      if(u&&u.verified)state.user={email:s.id,displayName:u.name};
     }
     paintAcc();
     go("home",false);
+    if(!state.user)showAuth("welcome");
     if(FIREBASE_CONFIG.apiKey)ensureFB().catch(()=>{});
   }catch(e){ console.warn(e); try{go("home",false)}catch(_){} }
 })();
