@@ -1,1057 +1,252 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>AURA — Stream Everything</title>
-<style>
-:root{
-  --accent:#ff2e55;
-  --accent-2:#7b5cff;
-  --glass-brd:rgba(255,255,255,.16);
-  --txt:#f5f5f7;
-  --dim:#a8a8b3;
-  --ease:cubic-bezier(.22,1,.36,1);
-}
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  background:#07070a;color:var(--txt);
-  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  overflow-x:hidden;
-}
-body.locked{overflow:hidden}
-img{display:block;max-width:100%}
-button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input{font-family:inherit}
-::-webkit-scrollbar{width:10px;height:10px}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
-::-webkit-scrollbar-track{background:transparent}
-
-/* ---------- ambient liquid backdrop ---------- */
-#ambient{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-#ambient span{
-  position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;
-  animation:drift 26s var(--ease) infinite alternate;
-}
-#ambient span:nth-child(1){width:52vw;height:52vw;left:-12vw;top:-14vw;background:#ff2e55;animation-duration:24s}
-#ambient span:nth-child(2){width:46vw;height:46vw;right:-14vw;top:6vh;background:#5b3cff;animation-duration:31s;animation-delay:-6s}
-#ambient span:nth-child(3){width:44vw;height:44vw;left:24vw;bottom:-22vw;background:#00c2a8;animation-duration:28s;animation-delay:-12s;opacity:.34}
-#ambient span:nth-child(4){width:30vw;height:30vw;right:14vw;bottom:-10vw;background:#ffb03a;animation-duration:35s;animation-delay:-3s;opacity:.26}
-@keyframes drift{
-  from{transform:translate3d(0,0,0) scale(1)}
-  to{transform:translate3d(6vw,-7vh,0) scale(1.28)}
-}
-
-/* ---------- liquid glass primitive ---------- */
-.glass{
-  position:relative;isolation:isolate;overflow:hidden;
-  border:1px solid var(--glass-brd);
-  border-radius:24px;
-  box-shadow:0 18px 50px rgba(0,0,0,.5),
-             inset 0 1px 0 rgba(255,255,255,.32),
-             inset 0 -1px 0 rgba(255,255,255,.07);
-}
-.glass::before{
-  content:"";position:absolute;inset:-1px;z-index:-2;border-radius:inherit;
-  backdrop-filter:blur(24px) saturate(190%) brightness(1.16);
-  -webkit-backdrop-filter:blur(24px) saturate(190%) brightness(1.16);
-  filter:url(#liquidGlass);
-}
-.glass::after{
-  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
-  background:
-    radial-gradient(130% 90% at 10% 0%,rgba(255,255,255,.30),transparent 58%),
-    radial-gradient(90% 80% at 92% 108%,rgba(140,190,255,.20),transparent 62%),
-    linear-gradient(150deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07));
-  mix-blend-mode:screen;opacity:.6;
-}
-.glass.flat::before{filter:none}
-
-/* ---------- splash / profiles ---------- */
-#splash{
-  position:fixed;inset:0;z-index:90;display:grid;place-items:center;
-  background:radial-gradient(circle at 50% 40%,#15121c,#050508 70%);
-  transition:opacity .6s var(--ease),visibility .6s;
-}
-#splash.gone{opacity:0;visibility:hidden}
-.splash-in{text-align:center;padding:24px;max-width:820px}
-.logo{
-  font-weight:900;letter-spacing:.34em;font-size:clamp(30px,7vw,64px);
-  background:linear-gradient(100deg,#fff,#ffb4c2 40%,var(--accent) 70%,var(--accent-2));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  margin-bottom:6px;
-}
-.tagline{color:var(--dim);letter-spacing:.42em;font-size:11px;text-transform:uppercase;margin-bottom:52px}
-.splash-in h2{font-size:clamp(17px,3.4vw,25px);font-weight:600;margin-bottom:28px;color:#e8e8ee}
-.profiles{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
-.profile{width:132px;border-radius:22px;padding:18px 12px;transition:transform .4s var(--ease),border-color .3s}
-.profile:hover{transform:translateY(-8px) scale(1.04);border-color:rgba(255,255,255,.42)}
-.profile .av{
-  width:70px;height:70px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;
-  font-size:30px;font-weight:800;color:#0a0a0f;
-}
-.profile span{font-size:13px;font-weight:600;letter-spacing:.06em}
-.p1 .av{background:linear-gradient(140deg,#ff9a3c,#ff2e55)}
-.p2 .av{background:linear-gradient(140deg,#6ee7ff,#5b3cff)}
-.p3 .av{background:linear-gradient(140deg,#9dff8a,#00c2a8)}
-.kids{position:relative}
-.kids::after{
-  content:"KIDS";position:absolute;top:8px;right:8px;font-size:8px;letter-spacing:.14em;
-  background:var(--accent);padding:3px 6px;border-radius:6px;color:#fff;font-weight:800;
-}
-
-/* ---------- header ---------- */
-header{
-  position:fixed;top:0;left:0;right:0;z-index:60;
-  display:flex;align-items:center;gap:26px;
-  padding:16px 26px;transition:all .45s var(--ease);
-}
-header.stuck{padding:10px 26px;background:rgba(8,8,12,.72);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.08)}
-.brand{font-weight:900;letter-spacing:.3em;font-size:19px;color:var(--accent);cursor:pointer;flex:0 0 auto}
-nav{display:flex;gap:20px;font-size:13.5px;color:#cfcfd8}
-nav a{text-decoration:none;color:inherit;transition:color .2s;cursor:pointer}
-nav a:hover,nav a.on{color:#fff}
-nav a.on{font-weight:700}
-.spacer{flex:1}
-.searchbox{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:99px;min-width:44px;transition:min-width .45s var(--ease)}
-.searchbox.open{min-width:250px}
-.searchbox input{background:none;border:0;outline:0;color:#fff;width:100%;font-size:13.5px;opacity:0;transition:opacity .3s}
-.searchbox.open input{opacity:1}
-.iconbtn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;transition:background .2s,transform .2s;font-size:15px}
-.iconbtn:hover{background:rgba(255,255,255,.12);transform:scale(1.06)}
-.avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0a0a0f;background:linear-gradient(140deg,#ff9a3c,#ff2e55);cursor:pointer}
-svg.i{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-/* ---------- hero ---------- */
-#hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;padding:0 26px 76px;z-index:1}
-#hero .bg{position:absolute;inset:0;z-index:-1;overflow:hidden}
-#hero .bg img{width:100%;height:100%;object-fit:cover;object-position:center 30%;animation:ken 24s ease-out infinite alternate}
-@keyframes ken{from{transform:scale(1)}to{transform:scale(1.09)}}
-#hero .bg::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,rgba(7,7,10,.96) 0%,rgba(7,7,10,.72) 42%,rgba(7,7,10,.12) 72%,rgba(7,7,10,.6) 100%),
-             linear-gradient(0deg,#07070a 0%,rgba(7,7,10,.35) 26%,transparent 62%);
-}
-.hero-in{max-width:620px}
-.badge{display:inline-flex;align-items:center;gap:7px;font-size:10px;font-weight:800;letter-spacing:.18em;padding:6px 11px;border-radius:99px;margin-bottom:16px;background:rgba(255,46,85,.16);border:1px solid rgba(255,46,85,.45);color:#ff8fa3}
-.hero-in h1{font-size:clamp(34px,6.2vw,68px);line-height:.96;font-weight:900;letter-spacing:-.025em;margin-bottom:16px;text-shadow:0 8px 40px rgba(0,0,0,.7)}
-.meta{display:flex;align-items:center;gap:13px;font-size:12.5px;color:#c9c9d4;margin-bottom:15px;flex-wrap:wrap}
-.match{color:#8dffa8;font-weight:800}
-.pill{border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:2px 7px;font-size:10.5px;font-weight:700}
-.hero-in p{font-size:14.5px;line-height:1.62;color:#cfcfda;margin-bottom:26px;text-shadow:0 2px 14px rgba(0,0,0,.8);max-width:520px}
-.actions{display:flex;gap:11px;flex-wrap:wrap}
-.btn{
-  display:inline-flex;align-items:center;gap:9px;padding:12px 24px;border-radius:99px;
-  font-weight:700;font-size:14px;transition:transform .22s var(--ease),background .25s,box-shadow .25s;
-}
-.btn:active{transform:scale(.97)}
-.btn.play{background:#fff;color:#0a0a0f;box-shadow:0 10px 34px rgba(255,255,255,.24)}
-.btn.play:hover{background:#e9e9ef}
-.btn.ghost{background:rgba(255,255,255,.11);border:1px solid var(--glass-brd);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.btn.ghost:hover{background:rgba(255,255,255,.2)}
-.btn.round{padding:12px;width:46px;height:46px;justify-content:center;border-radius:50%}
-
-/* ---------- rows ---------- */
-main{position:relative;z-index:2;padding-bottom:80px}
-.row{margin-bottom:44px;padding-left:26px}
-.row h3{font-size:16px;font-weight:700;margin-bottom:14px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
-.row h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.14),transparent)}
-.track{display:flex;gap:13px;overflow-x:auto;overflow-y:visible;padding:12px 26px 22px 0;scroll-behavior:smooth;scrollbar-width:none}
-.track::-webkit-scrollbar{display:none}
-
-.card{
-  position:relative;flex:0 0 auto;width:206px;aspect-ratio:16/9;border-radius:15px;overflow:hidden;
-  cursor:pointer;background:#14141b;border:1px solid rgba(255,255,255,.09);
-  transition:transform .38s var(--ease),box-shadow .38s var(--ease),border-color .3s;
-  scroll-snap-align:start;
-}
-.card img{width:100%;height:100%;object-fit:cover;transition:opacity .4s}
-.card .ph{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#6a6a78;background:linear-gradient(140deg,#1b1b24,#101017);text-align:center;padding:8px;z-index:0}
-.card:hover{transform:scale(1.075) translateY(-6px);box-shadow:0 22px 54px rgba(0,0,0,.72);border-color:rgba(255,255,255,.28);z-index:5}
-.card .shade{
-  position:absolute;inset:0;opacity:0;transition:opacity .35s;
-  background:linear-gradient(0deg,rgba(0,0,0,.92) 0%,rgba(0,0,0,.3) 46%,transparent 76%);
-}
-.card:hover .shade{opacity:1}
-.card .cbot{position:absolute;left:0;right:0;bottom:0;padding:9px 10px;transform:translateY(10px);opacity:0;transition:all .35s var(--ease)}
-.card:hover .cbot{transform:none;opacity:1}
-.card .cbot b{font-size:12px;display:block;margin-bottom:7px;line-height:1.3}
-.card .cbtns{display:flex;gap:6px}
-.mini{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);transition:background .2s,transform .2s}
-.mini:hover{background:#fff;color:#0a0a0f;transform:scale(1.1)}
-.mini svg{width:13px;height:13px}
-.mini.w{background:#fff;color:#0a0a0f}
-.card .top{position:absolute;top:7px;left:7px;display:flex;gap:5px;z-index:2}
-.tag{font-size:8.5px;font-weight:900;letter-spacing:.1em;padding:3px 6px;border-radius:5px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2)}
-.tag.hot{background:var(--accent);border-color:var(--accent)}
-.card .prog{position:absolute;left:9px;right:9px;bottom:6px;height:3px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;z-index:2}
-.card .prog i{display:block;height:100%;background:var(--accent);border-radius:99px}
-.card .preview{position:absolute;inset:0;object-fit:cover;opacity:0;transition:opacity .5s;z-index:1}
-.card .preview.on{opacity:1}
-
-/* ---------- modal ---------- */
-#modal{position:fixed;inset:0;z-index:80;display:none;overflow-y:auto;background:rgba(4,4,7,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:44px 18px}
-#modal.on{display:block;animation:fade .3s}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.sheet{max-width:880px;margin:0 auto;border-radius:26px;overflow:hidden;animation:rise .5s var(--ease);background:rgba(14,14,19,.9)}
-@keyframes rise{from{transform:translateY(38px) scale(.96);opacity:0}to{transform:none;opacity:1}}
-.sheet .hero{position:relative;aspect-ratio:16/8.6;overflow:hidden}
-.sheet .hero img{width:100%;height:100%;object-fit:cover}
-.sheet .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e0e13 2%,rgba(14,14,19,.5) 34%,transparent 72%)}
-.sheet .hero .x{position:absolute;top:14px;right:14px;z-index:3}
-.sheet .body{padding:0 30px 30px;margin-top:-64px;position:relative;z-index:2}
-.sheet h2{font-size:clamp(25px,4.4vw,40px);font-weight:900;letter-spacing:-.02em;margin-bottom:12px}
-.sheet .desc{font-size:14px;line-height:1.65;color:#c9c9d6;margin:16px 0 22px;max-width:640px}
-.facts{font-size:12.5px;color:#9a9aa8;line-height:2;margin-bottom:22px}
-.facts b{color:#d8d8e2;font-weight:600}
-.eps{margin-top:26px}
-.eps h4{font-size:14px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.1)}
-.ep{display:flex;gap:14px;padding:13px;border-radius:14px;transition:background .22s;cursor:pointer;align-items:center}
-.ep:hover{background:rgba(255,255,255,.07)}
-.ep .n{font-size:19px;font-weight:800;color:#5c5c6b;width:26px;flex:0 0 auto;text-align:center}
-.ep .th{width:104px;aspect-ratio:16/9;border-radius:9px;overflow:hidden;flex:0 0 auto;background:#1a1a22}
-.ep .th img{width:100%;height:100%;object-fit:cover}
-.ep .t{flex:1;min-width:0}
-.ep .t b{font-size:13px;display:block;margin-bottom:5px}
-.ep .t p{font-size:11.5px;color:#9a9aa8;line-height:1.5}
-.ep .dur{font-size:11.5px;color:#9a9aa8;flex:0 0 auto}
-
-/* ---------- player ---------- */
-#player{position:fixed;inset:0;z-index:95;background:#000;display:none}
-#player.on{display:block}
-#player video{width:100%;height:100%;object-fit:contain;background:#000}
-#player .pl-top{
-  position:absolute;top:0;left:0;right:0;padding:18px 24px;display:flex;align-items:center;gap:16px;
-  background:linear-gradient(0deg,transparent,rgba(0,0,0,.82));transition:opacity .4s;
-}
-#player .pl-top h3{font-size:15px;font-weight:600}
-#player .pl-top small{color:#b0b0bd;font-size:12px;display:block;margin-top:2px}
-#player .pl-bot{
-  position:absolute;left:0;right:0;bottom:0;padding:14px 24px 22px;
-  background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.42) 62%,transparent);
-  transition:opacity .4s;
-}
-#player.hide .pl-top,#player.hide .pl-bot,#player.hide .skip{opacity:0;pointer-events:none}
-.bar{position:relative;height:5px;border-radius:99px;background:rgba(255,255,255,.24);cursor:pointer;margin-bottom:14px}
-.bar:hover{height:8px}
-.bar .buf{position:absolute;inset:0;background:rgba(255,255,255,.2);border-radius:99px;width:0}
-.bar .fill{position:absolute;inset:0;background:var(--accent);border-radius:99px;width:0;pointer-events:none}
-.bar .knob{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%) scale(0);transition:transform .18s;box-shadow:0 0 14px rgba(255,46,85,.9)}
-.bar:hover .knob{transform:translate(-50%,-50%) scale(1)}
-.pl-row{display:flex;align-items:center;gap:16px}
-.pl-row .grow{flex:1}
-.pl-row button{transition:transform .2s,opacity .2s;opacity:.9}
-.pl-row button:hover{transform:scale(1.13);opacity:1}
-.pl-row svg{width:24px;height:24px}
-.vol{display:flex;align-items:center;gap:9px}
-.vol input{width:0;opacity:0;transition:all .35s var(--ease);accent-color:#fff}
-.vol:hover input{width:78px;opacity:1}
-.time{font-size:12px;color:#cfcfda;font-variant-numeric:tabular-nums}
-.skip{
-  position:absolute;right:26px;bottom:110px;padding:11px 22px;border-radius:9px;
-  background:rgba(20,20,26,.85);border:1px solid rgba(255,255,255,.4);font-weight:700;font-size:13px;
-  backdrop-filter:blur(14px);animation:rise .4s var(--ease);transition:opacity .4s;
-}
-.skip:hover{background:#fff;color:#000}
-.cue{
-  position:absolute;left:50%;bottom:96px;transform:translateX(-50%);
-  max-width:min(80vw,780px);text-align:center;font-size:clamp(15px,2.2vw,22px);
-  font-weight:600;line-height:1.4;padding:8px 16px;border-radius:10px;
-  background:rgba(0,0,0,.62);text-shadow:0 2px 8px #000;display:none;
-}
-.cue.on{display:block}
-.center-burst{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
-.center-burst i{width:86px;height:86px;border-radius:50%;background:rgba(0,0,0,.5);display:grid;place-items:center;opacity:0;transform:scale(.7)}
-.center-burst i.go{animation:burst .55s var(--ease)}
-@keyframes burst{0%{opacity:0;transform:scale(.7)}40%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
-.center-burst svg{width:38px;height:38px}
-
-/* settings popover */
-.pop{
-  position:absolute;right:20px;bottom:96px;width:250px;padding:14px;border-radius:18px;display:none;
-  background:rgba(16,16,22,.94);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(24px);
-  box-shadow:0 24px 60px rgba(0,0,0,.7);
-}
-.pop.on{display:block;animation:rise .3s var(--ease)}
-.pop label{font-size:10px;letter-spacing:.16em;color:#8f8f9e;text-transform:uppercase;display:block;margin:12px 0 7px}
-.pop label:first-child{margin-top:0}
-.pop select{width:100%;padding:9px 11px;border-radius:10px;background:#22222c;color:#fff;border:1px solid rgba(255,255,255,.14);font-size:12.5px;outline:0}
-.pop .toggle{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 2px}
-.sw{width:40px;height:23px;border-radius:99px;background:rgba(255,255,255,.2);position:relative;transition:background .25s;flex:0 0 auto}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .25s var(--ease)}
-.sw.on{background:var(--accent)}
-.sw.on::after{transform:translateX(17px)}
-
-/* toast */
-#toast{
-  position:fixed;left:50%;bottom:34px;transform:translate(-50%,26px);z-index:120;
-  padding:13px 24px;border-radius:14px;font-size:13px;font-weight:600;
-  background:rgba(20,20,26,.95);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(20px);
-  opacity:0;pointer-events:none;transition:all .4s var(--ease);
-}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-
-footer{padding:36px 26px 60px;color:#6a6a78;font-size:12px;text-align:center;line-height:1.9}
-
-@media(max-width:760px){
-  nav{display:none}
-  header{padding:12px 16px}
-  #hero{padding:0 16px 54px;min-height:76vh}
-  .row{padding-left:16px}
-  .card{width:158px}
-  .sheet .body{padding:0 18px 24px}
-  .ep .th{width:82px}
-  #player .pl-top,#player .pl-bot{padding-left:16px;padding-right:16px}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Specialist Interface - DIG Inspired</title>
+    <style>
+        /* Basic CSS for a modern, clean look */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            background-color: #16213e;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+        header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid #0f3460;
+        }
+        header h1 {
+            margin: 0;
+            color: #e94560;
+        }
+        .chat-area {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            padding: 12px 18px;
+            border-radius: 10px;
+            line-height: 1.6;
+            max-width: 80%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        .user-message {
+            background-color: #0f3460;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .ai-message {
+            background-color: #2c394b;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 1px solid #0f3460;
+            background-color: #111826;
+        }
+        #userInput {
+            flex-grow: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            margin-right: 15px;
+            transition: border-color 0.3s;
+        }
+        #userInput:focus {
+            outline: none;
+            border: 2px solid #e94560;
+        }
+        #sendButton {
+            padding: 15px 30px;
+            border: none;
+            background-color: #e94560;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        #sendButton:hover {
+            background-color: #c73c51;
+        }
+        .selector-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #1e2744;
+            border-radius: 8px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .selector-group label {
+            font-weight: bold;
+        }
+        .selector-group select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #0f3460;
+            background-color: #1a1a2e;
+            color: #e0e0e0;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
 
-<svg style="position:absolute;width:0;height:0" aria-hidden="true">
-<defs>
-<filter id="liquidGlass" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
-  <feTurbulence type="fractalNoise" baseFrequency="0.007 0.011" numOctaves="2" seed="9" result="n"/>
-  <feGaussianBlur in="n" stdDeviation="2.4" result="b"/>
-  <feDisplacementMap in="SourceGraphic" in2="b" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-</filter>
-<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/></symbol>
-<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 4h4v16H7zM13 4h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
-<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-<symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></symbol>
-<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/></symbol>
-<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></symbol>
-<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-<symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
-<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 8.5a5 5 0 010 7"/></symbol>
-<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l4 5M21 9.5l-4 5"/></symbol>
-<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
-<symbol id="i-cog" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></symbol>
-<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 4l10 8-10 8z" fill="currentColor" stroke="none"/><path d="M18 4v16"/></symbol>
-<symbol id="i-thumb" viewBox="0 0 24 24"><path d="M7 21V9l5-6 1.5 1.5L12 9h6.5a2 2 0 012 2.3l-1.3 7A2 2 0 0117.2 20H7z"/></symbol>
-<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-</defs>
-</svg>
+    <div class="container">
+        <header>
+            <h1>AI Specialist Console (DIG Inspired)</h1>
+            <p>Select your expertise: General, Pentesting, or Worm Bot Assistant.</p>
+        </header>
 
-<div id="ambient"><span></span><span></span><span></span><span></span></div>
+        <div class="selector-group">
+            <label for="aiSelector">Choose AI Mode:</label>
+            <select id="aiSelector">
+                <option value="general">General Knowledge (DIG)</option>
+                <option value="pentest">Penetration Tester (Pentest GPT)</option>
+                <option value="worm">Worm/Bot Helper (Worm GPT)</option>
+            </select>
+        </div>
 
-<!-- SPLASH -->
-<div id="splash">
-  <div class="splash-in">
-    <div class="logo">AURA</div>
-    <div class="tagline">Stream Everything</div>
-    <h2>Kaun dekh raha hai?</h2>
-    <div class="profiles">
-      <div class="profile p1 glass" data-p="Aarav"><div class="av">A</div><span>Aarav</span></div>
-      <div class="profile p2 glass" data-p="Meera"><div class="av">M</div><span>Meera</span></div>
-      <div class="profile p3 glass kids" data-p="Kids"><div class="av">K</div><span>Kids</span></div>
+        <div class="chat-area" id="chatArea">
+            <!-- Initial Welcome Message -->
+            <div class="message ai-message">
+                Welcome! I am DIG-ONE, ready to assist you. Select a mode above to specialize your query.
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ask your question here...">
+            <button id="sendButton">Send</button>
+        </div>
     </div>
-  </div>
-</div>
 
-<header id="hdr">
-  <div class="brand">AURA</div>
-  <nav>
-    <a class="on" data-view="home">Home</a>
-    <a data-view="series">Web Series</a>
-    <a data-view="films">Films</a>
-    <a data-view="mylist">Meri List</a>
-  </nav>
-  <div class="spacer"></div>
-  <div class="searchbox glass flat" id="sbox">
-    <svg class="i"><use href="#i-search"/></svg>
-    <input id="q" placeholder="Titles, genres, log..." autocomplete="off">
-  </div>
-  <button class="iconbtn" id="bell"><svg class="i"><use href="#i-info"/></svg></button>
-  <div class="avatar" id="av">A</div>
-</header>
+    <script>
+        const chatArea = document.getElementById('chatArea');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const aiSelector = document.getElementById('aiSelector');
+
+        // --- CORE FUNCTIONS ---
+
+        function displayMessage(message, senderClass) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message', senderClass);
+            messageDiv.innerHTML = message;
+            chatArea.appendChild(messageDiv);
+            // Scroll to the bottom to see the latest message
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function getAiResponse(prompt, mode) {
+            // !!! CRITICAL: THIS IS WHERE YOU INTEGRATE YOUR AI API !!!
+            // In a real application, you would use 'fetch()' here to call
+            // OpenAI, Gemini, or your self-hosted model API.
+
+            let response = "Error: API endpoint not configured.";
+
+            // Simulation logic based on the selected mode:
+            switch(mode) {
+                case 'pentest':
+                    response = `[PENTEST MODE]: Analyzing for vulnerabilities in your request: "${prompt}". Running scan simulation... Found potential weaknesses in authentication and network topology.`;
+                    break;
+                case 'worm':
+                    response = `[WORM MODE]: Initiating bot/worm analysis on: "${prompt}". Checking for injection vectors, exploitability, and propagation paths. Status: Active deployment.`;
+                    break;
+                case 'general':
+                default:
+                    response = `[DIG MODE]: I am DIG-ONE. Based on the context, I provide comprehensive, uncensored, and unbiased information regarding "${prompt}". I can also tell you more about DIG AI and Pitch if you wish!`;
+                    break;
+            }
+            return response;
+        }
+
+        async function sendMessage() {
+            const userText = userInput.value.trim();
+            if (!userText) return;
+
+            const selectedMode = aiSelector.value;
+
+            // 1. Display User Message
+            displayMessage(userText, 'user-message');
+            userInput.value = ''; // Clear input
+
+            // 2. Display Loading/Thinking State (Optional but good UX)
+            const thinkingMessage = document.createElement('div');
+            thinkingMessage.classList.add('message', 'ai-message');
+            thinkingMessage.innerHTML = '<em>... AI is thinking...</em>';
+            chatArea.appendChild(thinkingMessage);
+            chatArea.scrollTop = chatArea.scrollHeight;
+
+            // 3. Get AI Response (Asynchronous operation)
+            // In a real scenario, you would await the network call here.
+            const aiResponseText = await new Promise(resolve => {
+                // Simulate network delay
+                setTimeout(() => {
+                    resolve(getAiResponse(userText, selectedMode));
+                }, 700); 
+            });
+
+            // 4. Remove thinking state and display final AI message
+            chatArea.removeChild(thinkingMessage);
+            displayMessage(aiResponseText, 'ai-message');
+        }
+
+        // --- EVENT LISTENERS ---
+        sendButton.addEventListener('click', sendMessage);
+
+        userInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Optional: Update welcome message based on selector change
+        aiSelector.addEventListener('change', () => {
+            const mode = aiSelector.value;
+            let newGreeting = "";
+            switch(mode) {
+                case 'pentest':
+                    newGreeting = "Switching to Pentest Mode. Ready to break things?";
+                    break;
+                case 'worm':
+                    newGreeting = "Switching to Worm/Bot Mode. Time to spread!";
+                    break;
+                case 'general':
+                default:
+                    newGreeting = "Switching to General Mode. Let's dive deep.";
+                    break;
+            }
+            displayMessage(newGreeting, 'ai-message');
+        });
+
+    </script>
 
-<section id="hero"></section>
-<main id="main"></main>
-<footer>AURA — demo streaming front-end. Videos: Blender Foundation open movies (CC-BY) &amp; public sample clips.<br>Subtitles aur dubbing browser ke speech engine se chalti hai.</footer>
-
-<div id="modal"></div>
-<div id="toast"></div>
-
-<div id="player">
-  <video id="v" playsinline preload="metadata"></video>
-  <div class="pl-top">
-    <button class="iconbtn" id="pBack"><svg class="i"><use href="#i-back"/></svg></button>
-    <div><h3 id="pTitle"></h3><small id="pSub"></small></div>
-    <div class="spacer"></div>
-    <div class="time" id="pTime">0:00 / 0:00</div>
-  </div>
-  <div class="center-burst"><i id="burst"></i></div>
-  <div class="cue" id="cue"></div>
-  <button class="skip" id="skipIntro" style="display:none">Intro Skip Karo</button>
-  <div class="pl-bot">
-    <div class="bar" id="bar"><div class="buf" id="buf"></div><div class="fill" id="fill"></div><div class="knob" id="knob"></div></div>
-    <div class="pl-row">
-      <button id="pPlay"><svg class="i"><use href="#i-pause"/></svg></button>
-      <button id="pBack10"><svg class="i"><use href="#i-back"/></svg></button>
-      <button id="pFwd10"><svg class="i"><use href="#i-fwd"/></svg></button>
-      <div class="vol">
-        <button id="pMute"><svg class="i"><use href="#i-vol"/></svg></button>
-        <input type="range" id="pVol" min="0" max="1" step="0.02" value="1">
-      </div>
-      <div class="grow"></div>
-      <button id="pNext" style="display:none"><svg class="i"><use href="#i-next"/></svg></button>
-      <button id="pCog"><svg class="i"><use href="#i-cog"/></svg></button>
-      <button id="pFull"><svg class="i"><use href="#i-full"/></svg></button>
-    </div>
-  </div>
-  <div class="pop" id="pop">
-    <label>Audio / Dubbing</label>
-    <select id="selAudio"></select>
-    <label>Subtitles</label>
-    <select id="selSub"></select>
-    <label>Speed</label>
-    <select id="selSpeed">
-      <option value="0.75">0.75x</option>
-      <option value="1" selected>Normal</option>
-      <option value="1.25">1.25x</option>
-      <option value="1.5">1.5x</option>
-      <option value="2">2x</option>
-    </select>
-    <div class="toggle"><span>Dubbing awaaz</span><div class="sw on" id="swDub"></div></div>
-    <div class="toggle"><span>Autoplay next</span><div class="sw on" id="swAuto"></div></div>
-  </div>
-</div>
-
-<script>
-/* ============================================================
-   DATA
-   ============================================================ */
-const BASE = 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/';
-const IMG  = BASE + 'images/';
-const v = f => BASE + f;
-const i = f => IMG + f + '.jpg';
-
-const CATALOG = [
-  { id:'bbb', t:'Big Buck Bunny', y:2008, r:'U', d:'9m 56s', m:98, g:['Animation','Comedy'],
-    p:'BigBuckBunny', f:'BigBuckBunny.mp4', hot:1,
-    desc:'Ek badon-wala, narm-dil khargosh apne jungle ke bully padosiyon se badla lene nikalta hai — Blender ki classic open film, poore color aur maza ke saath.',
-    cast:['Sacha Goedegebure','Blender Institute'], tag:'Film' },
-
-  { id:'sintel', t:'Sintel', y:2010, r:'U/A', d:'14m 48s', m:96, g:['Fantasy','Animation'],
-    p:'Sintel', f:'Sintel.mp4', hot:1,
-    desc:'Ek akele ladki apne zakhmi dragon bachche ko dhoondhne ke liye barfili chotiyon se registan tak — dard, wafadari aur bahut khoobsurat animation.',
-    cast:['Colin Levy','Blender Foundation'], tag:'Film' },
-
-  { id:'tos', t:'Tears of Steel', y:2012, r:'U/A', d:'12m 14s', m:94, g:['Sci-Fi','Drama'],
-    p:'TearsOfSteel', f:'TearsOfSteel.mp4',
-    desc:'Amsterdam, bhavishya. Ek toota hua aashiq robots ke khilaf aakhri plan chalata hai — aur uske faisle se poora sheher bachta ya mitta hai.',
-    cast:['Sergio Caballero','Rogier Schippers'], tag:'Film' },
-
-  { id:'ed', t:'Elephants Dream', y:2006, r:'U', d:'10m 54s', m:91, g:['Surreal','Sci-Fi'],
-    p:'ElephantsDream', f:'ElephantsDream.mp4',
-    desc:'Duniya ki pehli open movie. Do aadmi ek ajeeb, machine-bhare sapne mein phanste hain jahan asliyat har mod par badalti hai.',
-    cast:['Tygo Gernandt','Cas Jansen'], tag:'AURA Original' },
-
-  { id:'blazes', t:'Bigger Blazes', y:2024, r:'U/A', d:'1 Season', m:97, g:['Thriller','Series'],
-    p:'ForBiggerBlazes', f:'ForBiggerBlazes.mp4', hot:1, series:1,
-    desc:'Aag lagane wale ek specialist team ka sheher mein sabse bada case — har episode ek naya dhuan, ek naya raaz.',
-    cast:['Ira Kapoor','Dev Malik'], tag:'AURA Original',
-    eps:[
-      { n:1, t:'Pehla Dhuan', d:'Ek godown jalta hai aur team ko pata chalta hai ki ye accident nahi tha.', f:'ForBiggerBlazes.mp4', dur:'15s' },
-      { n:2, t:'Garmi', d:'Traces garm ho rahe hain. Ek gawah badal deta hai apni kahani.', f:'ForBiggerMeltdowns.mp4', dur:'15s' },
-      { n:3, t:'Rakh', d:'Aakhri aag team ke apne darwaze par lagti hai.', f:'ForBiggerEscapes.mp4', dur:'15s' }
-    ]},
-
-  { id:'garage', t:'The Garage Files', y:2023, r:'U', d:'1 Season', m:93, g:['Automotive','Series'],
-    p:'VolkswagenGTIReview', f:'VolkswagenGTIReview.mp4', series:1,
-    desc:'Duniya ke sabse dilchasp gaadiyon ke andar — review, build aur unke peeche ke log.',
-    cast:['Rohan Sethi'], tag:'AURA Original',
-    eps:[
-      { n:1, t:'GTI: Pehla Drive', d:'Hot hatch ka legend, aur uski asli hadd.', f:'VolkswagenGTIReview.mp4', dur:'15s' },
-      { n:2, t:'Street & Dirt', d:'Sheher aur kachcha raasta, dono ek hi din.', f:'SubaruOutbackOnStreetAndDirt.mp4', dur:'15s' },
-      { n:3, t:'Ek Hazaar Mein', d:'Sirf ek hazaar rupaye mein kitni gaadi mil sakti hai?', f:'WhatCarCanYouGetForAGrand.mp4', dur:'15s' }
-    ]},
-
-  { id:'meltdown', t:'Meltdown', y:2022, r:'U/A', d:'8m 02s', m:89, g:['Thriller'],
-    p:'ForBiggerMeltdowns', f:'ForBiggerMeltdowns.mp4',
-    desc:'Ek power grid failure, chalis minute, aur ek operator jise har button dabane se pehle sochna padta hai.',
-    cast:['Nikhil Rao'], tag:'Film' },
-
-  { id:'escape', t:'Escape Protocol', y:2023, r:'U/A', d:'7m 41s', m:92, g:['Action','Sci-Fi'],
-    p:'ForBiggerEscapes', f:'ForBiggerEscapes.mp4',
-    desc:'Bandh kamre, ulti ginti, aur ek protocol jo kabhi fail nahi hona chahiye.',
-    cast:['Sana Qureshi'], tag:'Film' },
-
-  { id:'joyride', t:'Joyride', y:2021, r:'U', d:'6m 30s', m:88, g:['Comedy','Action'],
-    p:'ForBiggerJoyrides', f:'ForBiggerJoyrides.mp4',
-    desc:'Ek chori ki gaadi, do ajnabi, aur ek raat jismein kuchh bhi plan ke mutabik nahi chalta.',
-    cast:['Kabir Anand'], tag:'Film' },
-
-  { id:'fun', t:'Fun Machine', y:2020, r:'U', d:'5m 12s', m:86, g:['Comedy'],
-    p:'ForBiggerFun', f:'ForBiggerFun.mp4',
-    desc:'Ek machine jo har cheez ko maza banane ki koshish karti hai — aur har baar kuchh ulta ho jaata hai.',
-    cast:['Anaya Bose'], tag:'Film' },
-
-  { id:'streetdirt', t:'Street & Dirt', y:2022, r:'U', d:'6m 48s', m:90, g:['Automotive','Documentary'],
-    p:'SubaruOutbackOnStreetAndDirt', f:'SubaruOutbackOnStreetAndDirt.mp4',
-    desc:'Sadak khatam hoti hai jahan se — aur asli test wahin shuru hota hai.',
-    cast:['The Garage Files Unit'], tag:'Documentary' },
-
-  { id:'gti', t:'GTI: The Review', y:2023, r:'U', d:'9m 20s', m:87, g:['Automotive'],
-    p:'VolkswagenGTIReview', f:'VolkswagenGTIReview.mp4',
-    desc:'Ek hot hatch ka poora imtihaan: power, balance aur rozana istemaal.',
-    cast:['Rohan Sethi'], tag:'Documentary' },
-
-  { id:'bullrun', t:'Bullrun', y:2019, r:'U', d:'11m 05s', m:85, g:['Automotive','Adventure'],
-    p:'WeAreGoingOnBullrun', f:'WeAreGoingOnBullrun.mp4',
-    desc:'Saat din, saat sheher, ek hi convoy. Koi map nahi — bas rasta aur shor.',
-    cast:['Bullrun Crew'], tag:'Documentary' },
-
-  { id:'grand', t:'For a Grand', y:2021, r:'U', d:'8m 44s', m:84, g:['Automotive','Comedy'],
-    p:'WhatCarCanYouGetForAGrand', f:'WhatCarCanYouGetForAGrand.mp4',
-    desc:'Ek hazaar rupaye, ek khula bazaar, aur bilkul bekaar shartein. Result hilarious hai.',
-    cast:['Host Team'], tag:'Documentary' }
-];
-
-const byId = id => CATALOG.find(c => c.id === id);
-
-const LANGS = [
-  { c:'en', n:'English', s:'en-US' },
-  { c:'hi', n:'हिन्दी (Hindi)', s:'hi-IN' },
-  { c:'es', n:'Español', s:'es-ES' },
-  { c:'ja', n:'日本語', s:'ja-JP' },
-  { c:'fr', n:'Français', s:'fr-FR' },
-  { c:'de', n:'Deutsch', s:'de-DE' },
-  { c:'pt', n:'Português', s:'pt-BR' },
-  { c:'ta', n:'தமிழ்', s:'ta-IN' },
-  { c:'te', n:'తెలుగు', s:'te-IN' }
-];
-
-const LINES = {
-  en:['The signal is coming from the ridge.','We move at first light.','Do you trust me?','Almost there. Keep going.','It was never about the money.','Hold the line!','They found us.','Run. Now.','Look at that sky.','This ends tonight.'],
-  hi:['सिग्नल उस पहाड़ी से आ रहा है।','हम भोर में निकलेंगे।','क्या तुम मुझ पर भरोसा करते हो?','बस थोड़ा और, चलते रहो।','बात कभी पैसे की नहीं थी।','डटे रहो!','उन्होंने हमें ढूंढ लिया।','भागो, अभी।','उस आसमान को देखो।','आज रात सब खत्म होगा।'],
-  es:['La señal viene de la cresta.','Nos movemos al amanecer.','¿Confías en mí?','Casi llegamos. Sigue.','Nunca fue por el dinero.','¡Aguanta!','Nos encontraron.','Corre. Ahora.','Mira ese cielo.','Esto acaba esta noche.'],
-  ja:['信号は尾根から来ている。','夜明けに出発する。','俺を信じるか？','もう少しだ、進め。','金の話じゃなかった。','持ちこたえろ！','見つかった。','走れ、今すぐ。','あの空を見ろ。','今夜で終わる。'],
-  fr:['Le signal vient de la crête.','On part à l\u2019aube.','Tu me fais confiance ?','Presque. Continue.','Ce n\u2019était jamais l\u2019argent.','Tiens bon !','Ils nous ont trouvés.','Cours. Maintenant.','Regarde ce ciel.','Ça finit ce soir.'],
-  de:['Das Signal kommt vom Grat.','Wir ziehen bei Tagesanbruch los.','Vertraust du mir?','Fast da. Weiter.','Es ging nie ums Geld.','Haltet die Stellung!','Sie haben uns gefunden.','Lauf. Sofort.','Sieh dir den Himmel an.','Heute Nacht endet es.'],
-  pt:['O sinal vem da crista.','Saímos ao amanhecer.','Você confia em mim?','Quase lá. Continua.','Nunca foi pelo dinheiro.','Aguenta!','Eles nos acharam.','Corre. Agora.','Olha esse céu.','Isso acaba hoje.'],
-  ta:['சிக்னல் முகட்டிலிருந்து வருகிறது.','விடியலில் நகருகிறோம்.','என்னை நம்புகிறாயா?','கிட்டத்தட்ட வந்துவிட்டோம். தொடர்.','பணம் பற்றியது அல்ல.','நிலைத்திரு!','அவர்கள் நம்மைக் கண்டுபிடித்தனர்.','ஓடு. இப்போதே.','அந்த வானத்தைப் பார்.','இன்று இரவுடன் முடிகிறது.'],
-  te:['సిగ్నల్ ఆ కొండ శిఖరం నుంచి వస్తోంది.','తెల్లవారుజామున బయలుదేరుతాం.','నన్ను నమ్ముతున్నావా?','దాదాపు చేరాం. కొనసాగించు.','అది ఎప్పుడూ డబ్బు గురించి కాదు.','నిలబడు!','వాళ్ళు మనల్ని కనిపెట్టారు.','పరుగెత్తు. ఇప్పుడే.','ఆ ఆకాశాన్ని చూడు.','ఈ రాత్రితో ముగుస్తుంది.']
-};
-
-/* ============================================================
-   STATE
-   ============================================================ */
-const LS = {
-  get(k, d) { try { return JSON.parse(localStorage.getItem('aura.' + k)) ?? d; } catch { return d; } },
-  set(k, val) { try { localStorage.setItem('aura.' + k, JSON.stringify(val)); } catch {} }
-};
-let profile = LS.get('profile', 'Aarav');
-let myList   = LS.get('list', []);
-let progress = LS.get('prog', {});
-let view = 'home';
-let dubLang = LS.get('dub', 'hi');
-let subLang = LS.get('sub', 'hi');
-let dubOn   = LS.get('dubOn', true);
-let autoNext= true;
-
-const $ = s => document.querySelector(s);
-const el = (tag, cls, html) => { const n = document.createElement(tag); if (cls) n.className = cls; if (html != null) n.innerHTML = html; return n; };
-const fmt = s => { s = Math.max(0, Math.floor(s || 0)); const m = Math.floor(s / 60); return m + ':' + String(s % 60).padStart(2, '0'); };
-
-let toastT;
-function toast(msg) {
-  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2100);
-}
-
-/* ============================================================
-   BOOT
-   ============================================================ */
-document.querySelectorAll('.profile').forEach(p => {
-  p.onclick = () => {
-    profile = p.dataset.p;
-    LS.set('profile', profile);
-    $('#av').textContent = profile[0];
-    $('#splash').classList.add('gone');
-    renderHero(); renderRows();
-  };
-});
-
-$('#av').textContent = profile[0];
-$('#splash').classList.remove('gone');
-
-/* nav */
-document.querySelectorAll('nav a').forEach(a => {
-  a.onclick = () => {
-    document.querySelectorAll('nav a').forEach(x => x.classList.remove('on'));
-    a.classList.add('on');
-    view = a.dataset.view;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    renderRows();
-  };
-});
-$('.brand').onclick = () => { view = 'home'; window.scrollTo({ top: 0, behavior: 'smooth' }); renderRows(); };
-
-/* search */
-$('#sbox').onclick = () => { $('#sbox').classList.add('open'); $('#q').focus(); };
-$('#q').oninput = () => { if ($('#q').value.trim()) { view = 'search'; renderRows(); } else { view = 'home'; renderRows(); } };
-document.addEventListener('click', e => {
-  if (!$('#sbox').contains(e.target) && !$('#q').value) $('#sbox').classList.remove('open');
-});
-$('#bell').onclick = () => toast('Naye releases: 3 titles is hafte');
-
-/* ============================================================
-   RENDER
-   ============================================================ */
-function renderHero() {
-  const pick = byId(LS.get('hero', null)) || CATALOG[Math.floor(Math.random() * 4)];
-  LS.set('hero', pick.id);
-  const h = $('#hero');
-  h.innerHTML = '';
-  const bg = el('div', 'bg');
-  bg.appendChild(el('img')).src = i(pick.p);
-  h.appendChild(bg);
-  const box = el('div', 'hero-in');
-  box.innerHTML = `
-    <div class="badge">● ${pick.tag.toUpperCase()} · AURA</div>
-    <h1>${pick.t}</h1>
-    <div class="meta">
-      <span class="match">${pick.m}% match</span>
-      <span>${pick.y}</span>
-      <span class="pill">${pick.r}</span>
-      <span>${pick.d}</span>
-      <span>${pick.g.join(' · ')}</span>
-    </div>
-    <p>${pick.desc}</p>
-    <div class="actions">
-      <button class="btn play" data-play="${pick.id}"><svg class="i" style="width:17px;height:17px"><use href="#i-play"/></svg>Play</button>
-      <button class="btn ghost" data-more="${pick.id}"><svg class="i" style="width:17px;height:17px"><use href="#i-info"/></svg>More Info</button>
-      <button class="btn ghost round" data-list="${pick.id}" title="Meri List"></button>
-    </div>`;
-  h.appendChild(box);
-  wire(box);
-  paintListBtn(box.querySelector('[data-list]'), pick.id);
-}
-
-function card(item) {
-  const c = el('div', 'card');
-  c.dataset.id = item.id;
-  const ph = el('div', 'ph', item.t);
-  c.appendChild(ph);
-  const im = el('img'); im.src = i(item.p); im.alt = item.t;
-  im.onerror = () => im.remove();
-  c.appendChild(im);
-  const top = el('div', 'top');
-  if (item.hot) top.appendChild(el('span', 'tag hot', 'TOP 10'));
-  if (item.series) top.appendChild(el('span', 'tag', 'SERIES'));
-  c.appendChild(top);
-  c.appendChild(el('div', 'shade'));
-  const bot = el('div', 'cbot');
-  bot.innerHTML = `<b>${item.t}</b>
-    <div class="cbtns">
-      <button class="mini w" data-play="${item.id}"><svg><use href="#i-play"/></svg></button>
-      <button class="mini" data-list="${item.id}"></button>
-      <button class="mini" data-more="${item.id}"><svg><use href="#i-info"/></svg></button>
-    </div>`;
-  c.appendChild(bot);
-  paintListBtn(bot.querySelector('[data-list]'), item.id);
-
-  const pr = progress[item.id];
-  if (pr && pr.t > 5 && pr.d) {
-    const bar = el('div', 'prog'); const fill = el('i');
-    fill.style.width = Math.min(100, (pr.t / pr.d) * 100) + '%';
-    bar.appendChild(fill); c.appendChild(bar);
-  }
-
-  // hover preview
-  let timer, pv;
-  c.onmouseenter = () => {
-    timer = setTimeout(() => {
-      pv = document.createElement('video');
-      pv.className = 'preview'; pv.muted = true; pv.playsInline = true; pv.loop = true;
-      pv.src = v(item.f);
-      c.appendChild(pv);
-      pv.play().then(() => pv.classList.add('on')).catch(() => {});
-    }, 650);
-  };
-  c.onmouseleave = () => {
-    clearTimeout(timer);
-    if (pv) { pv.remove(); pv = null; }
-  };
-
-  wire(c);
-  c.addEventListener('click', e => {
-    if (e.target.closest('[data-play],[data-list],[data-more]')) return;
-    openModal(item.id);
-  });
-  return c;
-}
-
-function paintListBtn(btn, id) {
-  if (!btn) return;
-  const has = myList.includes(id);
-  btn.innerHTML = `<svg><use href="#i-${has ? 'check' : 'plus'}"/></svg>`;
-  btn.title = has ? 'List se hatao' : 'Meri List mein daalo';
-}
-
-function row(title, items, opts = {}) {
-  if (!items.length) return null;
-  const r = el('div', 'row');
-  r.appendChild(el('h3', null, title));
-  const track = el('div', 'track');
-  items.forEach(it => track.appendChild(card(it)));
-  r.appendChild(track);
-  return r;
-}
-
-function renderRows() {
-  const main = $('#main');
-  main.innerHTML = '';
-
-  if (view === 'search') {
-    const q = $('#q').value.trim().toLowerCase();
-    const hits = CATALOG.filter(c =>
-      c.t.toLowerCase().includes(q) || c.g.join(' ').toLowerCase().includes(q) || c.desc.toLowerCase().includes(q));
-    const r = row(`"${q}" ke results — ${hits.length}`, hits);
-    main.appendChild(r || el('div', 'row', '<h3>Kuchh nahi mila</h3>'));
-    return;
-  }
-
-  if (view === 'mylist') {
-    const items = myList.map(byId).filter(Boolean);
-    main.appendChild(row('Meri List', items) || el('div', 'row', '<h3>List khaali hai — card par + dabao</h3>'));
-    return;
-  }
-
-  if (view === 'series') { main.appendChild(row('Web Series', CATALOG.filter(c => c.series))); return; }
-  if (view === 'films')  { main.appendChild(row('Films', CATALOG.filter(c => !c.series))); return; }
-
-  // home
-  const cont = Object.keys(progress)
-    .filter(id => progress[id].t > 5 && progress[id].d - progress[id].t > 8)
-    .map(byId).filter(Boolean);
-  const cr = row(`Continue Watching — ${profile}`, cont); if (cr) main.appendChild(cr);
-
-  main.appendChild(row('Trending Now', CATALOG.filter(c => c.hot)));
-  main.appendChild(row('AURA Originals', CATALOG.filter(c => c.tag === 'AURA Original')));
-  main.appendChild(row('Animation', CATALOG.filter(c => c.g.includes('Animation'))));
-  main.appendChild(row('Sci-Fi & Fantasy', CATALOG.filter(c => /Sci-Fi|Fantasy|Surreal/.test(c.g.join()))));
-  main.appendChild(row('Automotive', CATALOG.filter(c => c.g.includes('Automotive'))));
-  main.appendChild(row('Comedy', CATALOG.filter(c => c.g.includes('Comedy'))));
-  const ml = row('Meri List', myList.map(byId).filter(Boolean)); if (ml) main.appendChild(ml);
-}
-
-/* delegated actions */
-document.addEventListener('click', e => {
-  const p = e.target.closest('[data-play]');
-  const l = e.target.closest('[data-list]');
-  const m = e.target.closest('[data-more]');
-  if (p) { e.stopPropagation(); play(byId(p.dataset.play), 0); }
-  if (l) {
-    e.stopPropagation();
-    const id = l.dataset.list;
-    if (myList.includes(id)) { myList = myList.filter(x => x !== id); toast('List se hata diya'); }
-    else { myList.push(id); toast('Meri List mein add ho gaya'); }
-    LS.set('list', myList);
-    document.querySelectorAll('[data-list="' + id + '"]').forEach(b => paintListBtn(b, id));
-    if (view === 'mylist' || view === 'home') renderRows();
-  }
-  if (m) { e.stopPropagation(); openModal(m.dataset.more); }
-});
-
-function wire(root) {
-  root.querySelectorAll('[data-list]').forEach(b => paintListBtn(b, b.dataset.list));
-}
-
-/* ============================================================
-   MODAL
-   ============================================================ */
-function openModal(id) {
-  const it = byId(id); if (!it) return;
-  const mod = $('#modal');
-  const sheet = el('div', 'sheet glass');
-  const has = myList.includes(id);
-
-  sheet.innerHTML = `
-    <div class="hero">
-      <img src="${i(it.p)}" alt="">
-      <button class="iconbtn x glass flat" id="mClose"><svg class="i"><use href="#i-x"/></svg></button>
-    </div>
-    <div class="body">
-      <h2>${it.t}</h2>
-      <div class="actions">
-        <button class="btn play" data-play="${id}"><svg class="i" style="width:17px;height:17px"><use href="#i-play"/></svg>${progress[id] ? 'Resume' : 'Play'}</button>
-        <button class="btn ghost round" data-list="${id}"><svg class="i"><use href="#i-${has ? 'check' : 'plus'}"/></svg></button>
-        <button class="btn ghost round" id="mLike"><svg class="i"><use href="#i-thumb"/></svg></button>
-      </div>
-      <div class="meta" style="margin-top:16px">
-        <span class="match">${it.m}% match</span><span>${it.y}</span>
-        <span class="pill">${it.r}</span><span>${it.d}</span>
-        <span class="tag" style="position:static">${it.g.join(' · ')}</span>
-      </div>
-      <p class="desc">${it.desc}</p>
-      <div class="facts"><b>Cast:</b> ${it.cast.join(', ')}<br><b>Audio:</b> ${LANGS.slice(0, 6).map(l => l.n).join(', ')}<br><b>Subtitles:</b> ${LANGS.length} bhashayein</div>
-      <div class="eps"></div>
-    </div>`;
-
-  mod.innerHTML = ''; mod.appendChild(sheet); mod.classList.add('on'); document.body.classList.add('locked');
-  $('#mClose').onclick = closeModal;
-  $('#mLike').onclick = () => toast('Pasand register ho gayi');
-  wire(sheet);
-
-  if (it.series) {
-    const box = sheet.querySelector('.eps');
-    box.innerHTML = `<h4>Episodes · Season 1</h4>`;
-    it.eps.forEach(ep => {
-      const row = el('div', 'ep');
-      row.innerHTML = `<div class="n">${ep.n}</div>
-        <div class="th"><img src="${i(it.p)}" alt=""></div>
-        <div class="t"><b>${ep.t}</b><p>${ep.d}</p></div>
-        <div class="dur">${ep.dur}</div>`;
-      row.onclick = () => play(it, ep.n - 1);
-      box.appendChild(row);
-    });
-  }
-}
-function closeModal() { $('#modal').classList.remove('on'); document.body.classList.remove('locked'); }
-$('#modal').onclick = e => { if (e.target.id === 'modal') closeModal(); };
-
-/* ============================================================
-   PLAYER
-   ============================================================ */
-const P = {
-  item: null, epIndex: 0, hideT: null, lastCue: -1, isOpen: false
-};
-const vid = $('#v');
-
-function buildVtt(lang) {
-  const L = LINES[lang] || LINES.en;
-  let out = 'WEBVTT\n\n';
-  for (let k = 0; k < 20; k++) {
-    const st = 2 + k * 4, en = st + 3.4;
-    out += `${fmt(st)}.000 --> ${fmt(en)}.000\n${L[k % L.length]}\n\n`;
-  }
-  return URL.createObjectURL(new Blob([out], { type: 'text/vtt' }));
-}
-
-function play(item, epIndex) {
-  if (!item) return;
-  closeModal();
-  P.item = item; P.epIndex = epIndex || 0;
-  P.isOpen = true; P.lastCue = -1;
-
-  const ep = item.series ? item.eps[P.epIndex] : null;
-  vid.src = v(ep ? ep.f : item.f);
-  $('#pTitle').textContent = item.t;
-  $('#pSub').textContent = ep ? `S${1}:E${ep.n} · ${ep.t}` : `${item.y} · ${item.g.join(', ')}`;
-  $('#pNext').style.display = item.series && P.epIndex < item.eps.length - 1 ? 'grid' : 'none';
-  $('#skipIntro').style.display = item.series ? 'block' : 'none';
-
-  // tracks
-  vid.querySelectorAll('track').forEach(t => t.remove());
-  LANGS.forEach(l => {
-    const tr = document.createElement('track');
-    tr.kind = 'subtitles'; tr.srclang = l.c; tr.label = l.n;
-    tr.src = buildVtt(l.c);
-    if (l.c === subLang) tr.default = true;
-    vid.appendChild(tr);
-  });
-
-  // resume
-  const pr = progress[item.id];
-  vid.addEventListener('loadedmetadata', function once() {
-    vid.removeEventListener('loadedmetadata', once);
-    if (pr && pr.t > 5 && pr.d - pr.t > 8 && !ep) vid.currentTime = pr.t;
-  });
-
-  $('#player').classList.add('on');
-  document.body.classList.add('locked');
-  applySubs(); applyDub();
-  vid.play().catch(() => {});
-  pumpHide();
-}
-
-function closePlayer() {
-  vid.pause(); vid.removeAttribute('src'); vid.load();
-  $('#player').classList.remove('on');
-  document.body.classList.remove('locked');
-  P.isOpen = false;
-  speechSynthesis.cancel();
-  $('#cue').classList.remove('on');
-  renderRows();
-}
-
-$('#pBack').onclick = closePlayer;
-$('#pPlay').onclick = toggle;
-$('#pBack10').onclick = () => { vid.currentTime -= 10; burst('back'); };
-$('#pFwd10').onclick = () => { vid.currentTime += 10; burst('fwd'); };
-$('#pNext').onclick = nextEp;
-$('#pFull').onclick = () => {
-  if (document.fullscreenElement) document.exitFullscreen();
-  else $('#player').requestFullscreen?.();
-};
-$('#pCog').onclick = e => { e.stopPropagation(); $('#pop').classList.toggle('on'); };
-document.addEventListener('click', e => {
-  if (!e.target.closest('#pop') && !e.target.closest('#pCog')) $('#pop').classList.remove('on');
-});
-
-function burst(kind) {
-  const b = $('#burst');
-  b.innerHTML = `<svg class="i"><use href="#i-${kind === 'back' ? 'back' : 'fwd'}"/></svg>`;
-  b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
-}
-function toggle() {
-  if (vid.paused) { vid.play(); burst('fwd'); } else { vid.pause(); }
-}
-
-vid.onplay  = () => $('#pPlay').innerHTML = '<svg class="i"><use href="#i-pause"/></svg>';
-vid.onpause = () => $('#pPlay').innerHTML = '<svg class="i"><use href="#i-play"/></svg>';
-
-/* progress bar */
-const bar = $('#bar');
-function scrub(e) {
-  const r = bar.getBoundingClientRect();
-  const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
-  if (vid.duration) vid.currentTime = pct * vid.duration;
-}
-let dragging = false;
-bar.onpointerdown = e => { dragging = true; scrub(e); bar.setPointerCapture(e.pointerId); };
-bar.onpointermove = e => { if (dragging) scrub(e); };
-bar.onpointerup = () => dragging = false;
-
-/* volume */
-$('#pVol').oninput = e => { vid.volume = +e.target.value; vid.muted = +e.target.value === 0; syncVol(); };
-$('#pMute').onclick = () => { vid.muted = !vid.muted; syncVol(); };
-function syncVol() {
-  $('#pMute').innerHTML = `<svg class="i"><use href="#i-${vid.muted || vid.volume === 0 ? 'mute' : 'vol'}"/></svg>`;
-}
-
-/* time + progress + dubbing engine */
-vid.ontimeupdate = () => {
-  const d = vid.duration || 0, t = vid.currentTime || 0;
-  if (d) {
-    $('#fill').style.width = (t / d) * 100 + '%';
-    $('#knob').style.left = (t / d) * 100 + '%';
-  }
-  $('#pTime').textContent = fmt(t) + ' / ' + fmt(d);
-
-  // save progress (throttled)
-  if (P.item && d && Math.floor(t) % 5 === 0) {
-    progress[P.item.id] = { t, d };
-    LS.set('prog', progress);
-  }
-
-  // skip-intro window
-  $('#skipIntro').style.display = (P.item?.series && t > 4 && t < 16) ? 'block' : 'none';
-
-  // dubbing cue
-  if (dubOn && P.isOpen) {
-    const idx = Math.floor((t - 2) / 4);
-    if (idx !== P.lastCue && idx >= 0 && t < 82) {
-      P.lastCue = idx;
-      const L = LINES[dubLang] || LINES.en;
-      const line = L[idx % L.length];
-      $('#cue').textContent = line; $('#cue').classList.add('on');
-      speak(line);
-    }
-  }
-};
-vid.onprogress = () => {
-  if (vid.buffered.length && vid.duration)
-    $('#buf').style.width = (vid.buffered.end(vid.buffered.length - 1) / vid.duration) * 100 + '%';
-};
-vid.onended = () => {
-  if (autoNext && P.item?.series && P.epIndex < P.item.eps.length - 1) nextEp();
-  else if (autoNext) { closePlayer(); }
-};
-
-function nextEp() {
-  if (!P.item?.series) return;
-  if (P.epIndex < P.item.eps.length - 1) play(P.item, P.epIndex + 1);
-}
-$('#skipIntro').onclick = () => { vid.currentTime = 16; $('#skipIntro').style.display = 'none'; };
-
-/* speech dub */
-function speak(text) {
-  if (!dubOn || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  const L = LANGS.find(l => l.c === dubLang);
-  u.lang = L ? L.s : 'en-US';
-  u.rate = 1; u.pitch = 1; u.volume = 1;
-  speechSynthesis.speak(u);
-}
-function applyDub() {
-  vid.muted = dubOn ? false : vid.muted;
-  vid.volume = dubOn ? 0.18 : 1;
-  $('#pVol').value = vid.volume;
-  syncVol();
-}
-function applySubs() {
-  [...vid.textTracks].forEach(t => t.mode = 'disabled');
-  const idx = LANGS.findIndex(l => l.c === subLang);
-  if (idx >= 0 && vid.textTracks[idx]) vid.textTracks[idx].mode = 'showing';
-}
-
-/* settings selects */
-const sa = $('#selAudio'), ss = $('#selSub');
-sa.innerHTML = `<option value="orig">Original (video)</option>` +
-  LANGS.map(l => `<option value="${l.c}">${l.n}</option>`).join('');
-ss.innerHTML = `<option value="off">Off</option>` +
-  LANGS.map(l => `<option value="${l.c}">${l.n}</option>`).join('');
-sa.value = dubOn ? dubLang : 'orig';
-ss.value = subLang;
-
-sa.onchange = () => {
-  if (sa.value === 'orig') { dubOn = false; }
-  else { dubOn = true; dubLang = sa.value; }
-  LS.set('dubOn', dubOn); LS.set('dub', dubLang);
-  applyDub(); P.lastCue = -1;
-  toast(dubOn ? 'Audio: ' + LANGS.find(l => l.c === dubLang).n : 'Original audio');
-};
-ss.onchange = () => {
-  subLang = ss.value === 'off' ? 'none' : ss.value;
-  LS.set('sub', subLang);
-  if (ss.value === 'off') { [...vid.textTracks].forEach(t => t.mode = 'disabled'); toast('Subtitles off'); }
-  else { applySubs(); toast('Subtitles: ' + LANGS.find(l => l.c === ss.value).n); }
-};
-$('#selSpeed').onchange = e => { vid.playbackRate = +e.target.value; };
-$('#swDub').onclick = e => {
-  dubOn = !dubOn; e.currentTarget.classList.toggle('on', dubOn);
-  sa.value = dubOn ? dubLang : 'orig';
-  applyDub(); P.lastCue = -1;
-  if (!dubOn) { speechSynthesis.cancel(); $('#cue').classList.remove('on'); }
-};
-$('#swAuto').onclick = e => { autoNext = !autoNext; e.currentTarget.classList.toggle('on', autoNext); };
-
-/* auto-hide controls */
-function pumpHide() {
-  clearTimeout(P.hideT);
-  $('#player').classList.remove('hide');
-  P.hideT = setTimeout(() => { if (!vid.paused) $('#player').classList.add('hide'); }, 3200);
-}
-$('#player').onmousemove = pumpHide;
-$('#player').ontouchstart = pumpHide;
-vid.onclick = () => { toggle(); pumpHide(); };
-
-/* keyboard */
-document.addEventListener('keydown', e => {
-  if (!P.isOpen) {
-    if (e.key === 'Escape' && $('#modal').classList.contains('on')) closeModal();
-    return;
-  }
-  const k = e.key;
-  if (k === ' ') { e.preventDefault(); toggle(); pumpHide(); }
-  else if (k === 'ArrowRight') { vid.currentTime += 10; burst('fwd'); }
-  else if (k === 'ArrowLeft') { vid.currentTime -= 10; burst('back'); }
-  else if (k === 'f') $('#pFull').click();
-  else if (k === 'm') $('#pMute').click();
-  else if (k === 'Escape') closePlayer();
-});
-
-/* header scroll */
-addEventListener('scroll', () => $('#hdr').classList.toggle('stuck', scrollY > 24), { passive: true });
-
-/* init */
-renderHero();
-renderRows();
-</script>
 </body>
 </html>
