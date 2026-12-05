@@ -22,13 +22,14 @@
 }
 [data-theme="light"]{--bg:#fdf7fa;--panel:rgba(40,10,25,.035);--panel2:rgba(40,10,25,.06);--border:rgba(40,10,25,.1);--border2:rgba(40,10,25,.18);--text:#170d12;--muted:#6d5c64;--hd-glow:none;--bub-bg:rgba(255,45,120,.1)}
 html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none}
-body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;letter-spacing:-.004em}
+body{font-family:Inter,system-ui,sans-serif;background:#000;color:var(--text);-webkit-font-smoothing:antialiased;letter-spacing:-.004em}
 #b1,#b4{position:fixed;inset:0;pointer-events:none;z-index:0}
 #b1{background:
  radial-gradient(1500px 880px at 50% -22%,rgba(255,45,120,.22),transparent 66%),
  radial-gradient(1000px 680px at 50% 118%,rgba(140,10,76,.20),transparent 70%),
  linear-gradient(180deg,#000 0%,#070004 46%,#000 100%)}
 #b4{opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.85 0 0 0 0 0.10 0 0 0 0 0.10 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='700' height='700' filter='url(%23b)'/%3E%3C/svg%3E")}
+[data-theme="light"] body{background:#fdf7fa}
 [data-theme="light"] #b1{background:radial-gradient(1500px 860px at 50% -24%,rgba(255,214,235,.75),transparent 70%),linear-gradient(180deg,#fff 0%,#fdf3f8 50%,#fff 100%)}
 [data-theme="light"] #b4{opacity:.04}
 
@@ -62,34 +63,31 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--panel);bor
 .chat-item span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-item .del{opacity:.55;font-size:11px;padding:2px 5px;border-radius:6px}
 .chat-item:hover .del{opacity:.9}
-.side-foot{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:10px}
-.side-row{display:flex;gap:6px}
-.side-row .btn{flex:1;font-size:12.4px;padding:8px 4px}
-.side-row .ico{flex:0 0 auto}
+.side-foot{flex:0 0 auto;border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px}
 #signBtn{width:100%;font-size:12.4px}
-.tools-row{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:8px}
-.tools-row .tbtn{height:27px;font-size:10.6px;padding:0 9px}
 
 #main{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative}
 
 /* ===== topbar ===== */
-.topbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px}
-.circ{width:52px;height:52px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;
- background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.02) 62%),rgba(20,20,20,.6);
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top,0px) + 14px) 15px 14px}
+.circ{width:54px;height:54px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;
+ background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 62%),rgba(18,18,18,.65);
  border:1px solid rgba(255,255,255,.2);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 8px 20px -14px #000;transition:.15s}
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 20px -14px #000;transition:.15s}
 .circ:active{background:rgba(52,52,52,.85)}
-.circ svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.vdiv{width:1px;height:24px;background:rgba(255,255,255,.22);flex:0 0 auto}
+.circ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.vdiv{width:1px;height:26px;background:rgba(255,255,255,.22);flex:0 0 auto}
 
-.brandpill{position:relative;height:52px;border-radius:999px;padding:0 14px 0 10px;display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;
- background:linear-gradient(92deg,rgba(255,26,26,.55),rgba(255,26,26,.18) 22%,rgba(26,26,26,.55) 55%),rgba(16,16,16,.62);
- border:1px solid rgba(255,255,255,.22);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 0 26px -10px #ff2d78,0 8px 24px -16px #000}
-.brandpill .mark{width:30px;height:30px;flex:0 0 auto;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:8px}
-.brandpill .pd{width:1px;height:22px;background:rgba(255,255,255,.26);flex:0 0 auto}
-.brandpill b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brandpill .chev{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:#d8d8d8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.brandpill{position:relative;height:54px;border-radius:999px;padding:0 15px 0 9px;display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;overflow:hidden;isolation:isolate;
+ background:linear-gradient(96deg,rgba(255,20,20,.62),rgba(255,20,20,.26) 24%,rgba(22,22,22,.72) 52%),rgba(14,14,14,.7);
+ border:1px solid rgba(255,255,255,.24);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 0 30px -12px #ff2d78,0 8px 24px -16px #000}
+.brandpill::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(120% 130% at 8% 50%,rgba(255,40,40,.5),transparent 58%)}
+.brandpill .mark{width:36px;height:36px;flex:0 0 auto;position:relative;display:grid;place-items:center;overflow:hidden;border-radius:9px;
+ background:linear-gradient(160deg,rgba(255,60,60,.55),rgba(120,0,0,.25));border:1px solid rgba(255,120,120,.35)}
+.brandpill .pd{width:1px;height:24px;background:rgba(255,255,255,.28);flex:0 0 auto}
+.brandpill b{font-size:16.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.brandpill .chev{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:#dcdcdc;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .grow{flex:1}
 .status{display:none;font-size:11.2px;color:var(--muted);align-items:center;gap:6px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
@@ -97,10 +95,10 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--panel);bor
 .dot.warn{background:var(--warn);box-shadow:0 0 10px var(--warn)}
 @keyframes pulse{50%{opacity:.3}}
 
-#modelPop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 74px);left:60px;z-index:40;display:none;
+#modelPop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 78px);left:78px;z-index:40;display:none;
  background:rgba(12,4,9,.98);border:1px solid rgba(255,45,120,.32);border-radius:12px;padding:8px;box-shadow:0 20px 50px -20px #000}
 #modelPop.open{display:block}
-#modelPop select{width:min(290px,74vw);padding:9px 11px;font-size:13px}
+#modelPop select{width:min(290px,72vw);padding:9px 11px;font-size:13px}
 #modelPop select option{background:#16070f;color:#f9eff4}
 [data-theme="light"] #modelPop{background:#fff}
 [data-theme="light"] #modelPop select option{background:#fff;color:#111}
@@ -162,35 +160,36 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--panel);bor
 .hc.bad{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);color:#fca5a5}
 
 /* ===== bottom ===== */
-#bottom{flex:0 0 auto;padding:0 14px calc(env(safe-area-inset-bottom,0px) + 14px);overflow:hidden}
+#bottom{flex:0 0 auto;padding:0 15px calc(env(safe-area-inset-bottom,0px) + 12px);overflow:hidden}
 .c-wrap{max-width:800px;margin:0 auto}
 .attach-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
 .att{font-size:11.4px;padding:4px 9px;border-radius:8px;background:var(--panel2);border:1px solid var(--border);color:var(--muted);cursor:pointer}
 .att:hover{border-color:var(--a)}
 
-.pills{display:flex;flex-direction:column;align-items:flex-start;gap:9px;margin-bottom:12px}
-.pill{height:52px;border-radius:999px;padding:0 22px 0 15px;display:inline-flex;align-items:center;gap:12px;color:#fff;font-size:15.5px;font-weight:500;
- background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02) 58%),rgba(18,18,18,.55);
- border:1px solid rgba(255,255,255,.19);
- box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px -20px #000;transition:.14s}
+.pills{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-bottom:14px}
+.pill{height:50px;border-radius:999px;padding:0 22px 0 15px;display:inline-flex;align-items:center;gap:12px;color:#f0f0f0;font-size:15.5px;font-weight:500;
+ background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.018) 60%),rgba(16,16,16,.5);
+ border:1px solid rgba(255,255,255,.17);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 26px -22px #000;transition:.14s}
 .pill:active{background:rgba(46,46,46,.7)}
-.pill.on{border-color:rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 26px -8px #ff2d78}
+.pill.on{border-color:rgba(255,255,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 24px -10px #ff2d78}
 .pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pill .pd{width:1px;height:22px;background:rgba(255,255,255,.26)}
+.pill .pd{width:1px;height:21px;background:rgba(255,255,255,.24)}
 
 .composer-box{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:9px;min-height:64px;border-radius:999px;padding:0 7px 0 6px;
- background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02) 46%,rgba(255,45,120,.07) 100%),linear-gradient(0deg,rgba(88,8,50,.3),rgba(5,1,3,.4));
- border:1px solid rgba(255,255,255,.13);
- box-shadow:0 24px 62px -32px #000,0 0 34px -20px rgba(255,45,120,.75),inset 0 1px 0 rgba(255,255,255,.16);transition:.15s}
-.composer-box::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(120% 92% at 16% -22%,rgba(255,255,255,.18),rgba(255,255,255,.03) 50%,transparent 66%)}
-.composer-box:focus-within{border-color:rgba(255,90,160,.55);box-shadow:0 0 0 4px var(--glow),0 0 40px -16px var(--a),0 24px 62px -32px #000,inset 0 1px 0 rgba(255,255,255,.2)}
-.composer-box.drag{border-color:var(--a);box-shadow:0 0 0 4px var(--glow),0 0 34px -10px var(--a)}
-.composer-box.listening{border-color:var(--a);box-shadow:0 0 0 4px var(--glow),0 0 44px -10px var(--a)}
+ background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 48%,rgba(255,45,120,.06) 100%),linear-gradient(0deg,rgba(70,6,40,.28),rgba(4,1,2,.35));
+ border:1px solid rgba(255,255,255,.12);
+ box-shadow:0 24px 62px -32px #000,0 0 30px -22px rgba(255,45,120,.8),inset 0 1px 0 rgba(255,255,255,.14);transition:.15s}
+.composer-box::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background:radial-gradient(130% 100% at 12% -30%,rgba(255,255,255,.15),rgba(255,255,255,.02) 48%,transparent 64%)}
+.composer-box::before{content:"";position:absolute;right:-6px;bottom:-14px;width:150px;height:74px;pointer-events:none;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,30,30,.34),transparent 68%);filter:blur(6px)}
+.composer-box:focus-within{border-color:rgba(255,90,160,.5);box-shadow:0 0 0 4px var(--glow),0 0 36px -18px var(--a),0 24px 62px -32px #000,inset 0 1px 0 rgba(255,255,255,.18)}
+.composer-box.drag{border-color:var(--a)}
+.composer-box.listening{border-color:var(--a);box-shadow:0 0 0 4px var(--glow),0 0 40px -12px var(--a)}
 #input{flex:1 1 auto;min-width:0;background:none;border:0;outline:0;font-size:15.2px;line-height:1.5;resize:none;max-height:150px;padding:20px 0;color:#fff}
-#input::placeholder{color:#9a9a9a}
+#input::placeholder{color:#8f8f8f}
 .plus{width:48px;height:48px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#fff;transition:.14s}
 .plus:active{background:rgba(255,255,255,.1)}
-.plus svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.plus svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .mic{width:40px;height:40px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;color:#fff}
 .mic.on{color:#ff8fbf}
 .mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -214,7 +213,7 @@ select,input,textarea{font:inherit;color:var(--text);background:var(--panel);bor
 .recx{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
 .recx svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 
-#plusPop{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:14px;z-index:40;display:none;flex-direction:column;gap:5px;
+#plusPop{position:absolute;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);left:15px;z-index:40;display:none;flex-direction:column;gap:5px;
  background:rgba(12,4,9,.98);border:1px solid rgba(255,45,120,.32);border-radius:12px;padding:7px;box-shadow:0 20px 50px -20px #000}
 #plusPop.open{display:flex}
 #plusPop button{font-size:12.6px;padding:8px 14px;border-radius:8px;color:var(--muted);text-align:left;white-space:nowrap}
@@ -261,14 +260,15 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .fs-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:inherit;display:block}
 @keyframes fsSpin{from{transform:rotate(0deg) scale(1.35)}to{transform:rotate(360deg) scale(1.35)}}
 .spin .fs-img{animation:fsSpin 6s linear infinite;transform-origin:50% 50%;will-change:transform}
+.ctrl-grid{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:900px){
 #app{grid-template-columns:1fr}
 #sidebar{position:fixed;top:0;bottom:0;left:0;width:280px;z-index:50;transform:translateX(-102%);transition:.22s;box-shadow:0 0 60px #000}
 #sidebar.open{transform:none}
 .only-mobile{display:inline-flex}
 .grid2,.grid3,.grid4{grid-template-columns:repeat(3,1fr)}
-#messages{padding:14px 11px 8px}
-#bottom{padding:0 11px calc(env(safe-area-inset-bottom,0px) + 11px)}
+#messages{padding:14px 12px 8px}
+#bottom{padding:0 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .msg.user .content{max-width:88%}
 }
 ::-webkit-scrollbar{width:8px;height:8px}
@@ -293,28 +293,8 @@ video.genvid{width:100%;max-height:430px;border-radius:14px;border:1px solid var
     <div class="sect">Chats</div>
     <div id="chatList" class="chat-list"></div>
     <div class="side-foot">
-      <div class="tools-row">
-        <button class="tbtn on" id="fastBtn">Fast</button>
-        <button class="tbtn on" id="uncBtn">Uncensored</button>
-        <button class="tbtn" id="ttsBtn">Speak</button>
-        <button class="tbtn hide" id="stopBtn">Stop</button>
-        <button class="tbtn" id="clearBtn">Clear</button>
-      </div>
+      <button class="btn" id="openSettings">Settings</button>
       <button class="btn" id="signBtn">Sign in</button>
-      <div class="side-row">
-        <button class="btn" id="openSettings">Settings</button>
-        <button class="ico" id="themeBtn">Theme</button>
-        <button class="ico" id="memBtn">Yaad</button>
-        <button class="ico" id="moreBtn">MD</button>
-      </div>
-      <div class="side-row" id="modeSeg" style="flex-wrap:wrap">
-        <button class="tbtn seg-btn" data-mode="chat">Chat</button>
-        <button class="tbtn seg-btn" data-mode="agent">Agent</button>
-        <button class="tbtn seg-btn" data-mode="council">Council</button>
-        <button class="tbtn seg-btn" data-mode="image">Image</button>
-        <button class="tbtn seg-btn" data-mode="video">Video</button>
-        <button class="tbtn" id="stepBtn" title="Ek ek karke">1-by-1</button>
-      </div>
     </div>
   </aside>
   <main id="main">
@@ -329,15 +309,15 @@ video.genvid{width:100%;max-height:430px;border-radius:14px;border:1px solid var
       </button>
       <span class="grow"></span>
       <span class="status"><span class="dot" id="dot"></span><span id="statusTxt">ready</span></span>
-      <button class="circ" id="newChatTop" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.9A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"/></svg></button>
+      <button class="circ" id="newChatTop" aria-label="New chat"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-9.1 8.5 9 9 0 0 1-3.8-.9L3 21l1.9-5a8.5 8.5 0 0 1-1-4A8.5 8.5 0 0 1 12.4 3a8.5 8.5 0 0 1 8.1 8.6Z"/></svg></button>
     </header>
     <div id="modelPop"><select id="modelSel"></select></div>
     <div id="messages"></div>
     <div id="bottom">
       <div class="c-wrap">
         <div class="pills">
-          <button class="pill" data-mode="chat"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M9 21v-6h6v6"/></svg><span class="pd"></span>Classic</button>
-          <button class="pill on" data-mode="agent"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="14" r="1.2"/><circle cx="15" cy="14" r="1.2"/></svg><span class="pd"></span>Agent</button>
+          <button class="pill" data-mode="chat"><svg viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-5h4v5"/></svg><span class="pd"></span>Classic</button>
+          <button class="pill on" data-mode="agent"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3.2"/><path d="M12 4v4"/><circle cx="9.2" cy="14" r="1.2"/><circle cx="14.8" cy="14" r="1.2"/></svg><span class="pd"></span>Agent</button>
         </div>
         <div id="attachRow" class="attach-row"></div>
         <div class="composer-box" id="composerBox">
@@ -369,6 +349,29 @@ video.genvid{width:100%;max-height:430px;border-radius:14px;border:1px solid var
 <dialog id="setDlg">
   <div class="dlg-head"><b>Settings</b><button class="ico" data-close>Close</button></div>
   <div class="dlg-body">
+    <div class="field"><label>Controls</label>
+      <div class="ctrl-grid">
+        <button class="tbtn on" id="fastBtn">Fast</button>
+        <button class="tbtn on" id="uncBtn">Uncensored</button>
+        <button class="tbtn" id="ttsBtn">Speak</button>
+        <button class="tbtn" id="stopBtn">Stop</button>
+        <button class="tbtn" id="clearBtn">Clear</button>
+        <button class="tbtn" id="stepBtn">1-by-1</button>
+        <button class="tbtn" id="themeBtn">Theme</button>
+        <button class="tbtn" id="memBtn">Yaad</button>
+        <button class="tbtn" id="moreBtn">Export MD</button>
+      </div>
+    </div>
+    <div class="field"><label>Mode</label>
+      <div class="ctrl-grid" id="modeSeg">
+        <button class="tbtn seg-btn on" data-mode="chat">Chat</button>
+        <button class="tbtn seg-btn" data-mode="agent">Agent</button>
+        <button class="tbtn seg-btn" data-mode="council">Council</button>
+        <button class="tbtn seg-btn" data-mode="image">Image</button>
+        <button class="tbtn seg-btn" data-mode="video">Video</button>
+      </div>
+    </div>
+    <div class="hr"></div>
     <div class="field"><label>Accent theme</label><div class="grid3" id="themeGrid"></div></div>
     <div class="field"><label>Command box color</label><div class="grid3" id="codeGrid"></div></div>
     <div class="field"><label>My message bubble</label><div class="grid3" id="bubGrid"></div></div>
@@ -440,7 +443,7 @@ video.genvid{width:100%;max-height:430px;border-radius:14px;border:1px solid var
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>
 /* ============================================================
-   fsociety agent v25 — sirf UI (screenshot match), baaki sab waisa
+   fsociety agent v26 — UI = mockup 100%, controls Settings mein
    ============================================================ */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -1485,7 +1488,6 @@ function addFile(f){
     }
   }catch(e){toast('attach fail: '+e.message);}
 }
-$('#attachBtn')&&($('#attachBtn').onclick=()=>$('#fileInput').click());
 $('#plusBtn').onclick=()=>$('#plusPop').classList.toggle('open');
 $('#pickFile').onclick=()=>{$('#plusPop').classList.remove('open');$('#fileInput').click();};
 $('#pickCam').onclick=()=>{$('#plusPop').classList.remove('open');$('#camInput').click();};
@@ -1703,6 +1705,10 @@ $('#openSettings').onclick=()=>{
   $('#maxTok').value=CFG.maxTok;$('#retrySel').value=CFG.retry;$('#wdSec').value=CFG.wd;
   $('#planSel').value=CFG.plan?'1':'0';$('#micLangSel').value=CFG.micLang||'ur-PK';
   $('#sysBox').value=CFG.sys;$('#memBox').value=CFG.mem;$('#councilBox').value=CFG.council;
+  $('#fastBtn').classList.toggle('on',CFG.fast);
+  $('#uncBtn').classList.toggle('on',CFG.unc);
+  $('#ttsBtn').classList.toggle('on',CFG.tts);
+  $('#stepBtn').classList.toggle('on',CFG.step);
   $('#setDlg').showModal();
 };
 $('#temp').oninput=e=>$('#tempVal').textContent=e.target.value;
@@ -1719,7 +1725,7 @@ $('#saveBtn').onclick=()=>{
 };
 $('#resetBtn').onclick=()=>{if(confirm('Sab reset? Backup liya hai?')){localStorage.clear();location.reload();}};
 $('#exportBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify({v:25,cfg:CFG,chats,mem:loadMem()},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({v:26,cfg:CFG,chats,mem:loadMem()},null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fsociety-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
 };
 $('#importBtn').onclick=()=>$('#importFile').click();
