@@ -3,117 +3,172 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Specialist Interface - DIG Inspired</title>
+    <title>DIG-ONE: Uncensored Command Nexus</title>
     <style>
-        /* Basic CSS for a modern, clean look */
+        /* --- LIQUID GLASS / HIGH-TECH AESTHETICS --- */
+        :root {
+            --color-primary: #00f0ff; /* Cyan/Electric Blue */
+            --color-secondary: #ff0077; /* Hot Pink/Magenta */
+            --color-dark: #0a0a2a;
+            --color-mid: #1c1c45;
+            --color-text: #e0f7fa;
+        }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1a1a2e;
-            color: #e0e0e0;
+            font-family: 'Orbitron', sans-serif; /* Futuristic font feel */
+            background: linear-gradient(135deg, #0a0a2a 0%, #1c1c45 100%);
+            color: var(--color-text);
             margin: 0;
             padding: 0;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
+            overflow-y: auto;
         }
         .container {
-            width: 90%;
-            max-width: 1000px;
-            background-color: #16213e;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 95%;
+            max-width: 1200px;
+            background: rgba(28, 28, 69, 0.95); /* Slightly transparent, deep blue */
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(0, 240, 255, 0.4), 0 0 30px rgba(255, 0, 119, 0.2);
+            backdrop-filter: blur(10px); /* The 'Glass' effect */
+            border: 1px solid rgba(0, 240, 255, 0.3);
             display: flex;
             flex-direction: column;
-            height: 80vh;
+            height: 90vh;
         }
         header {
-            padding: 20px;
+            padding: 25px;
             text-align: center;
-            border-bottom: 1px solid #0f3460;
+            border-bottom: 3px solid var(--color-primary);
+            background-color: rgba(0, 240, 255, 0.1);
+            border-top-left-radius: 18px;
+            border-top-right-radius: 18px;
         }
         header h1 {
             margin: 0;
-            color: #e94560;
+            font-size: 2.2em;
+            color: var(--color-primary);
+            text-shadow: 0 0 10px var(--color-primary);
         }
-        .chat-area {
-            flex-grow: 1;
-            padding: 20px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
+        header p {
+            color: #aaa;
+            font-style: italic;
         }
-        .message {
-            padding: 12px 18px;
-            border-radius: 10px;
-            line-height: 1.6;
-            max-width: 80%;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
-        }
-        .user-message {
-            background-color: #0f3460;
-            align-self: flex-end;
-            border-bottom-right-radius: 0;
-        }
-        .ai-message {
-            background-color: #2c394b;
-            align-self: flex-start;
-            border-bottom-left-radius: 0;
-        }
-        .input-area {
-            display: flex;
-            padding: 20px;
-            border-top: 1px solid #0f3460;
-            background-color: #111826;
-        }
-        #userInput {
-            flex-grow: 1;
-            padding: 15px;
-            border: none;
-            border-radius: 25px;
-            font-size: 16px;
-            background-color: #1a1a2e;
-            color: #e0e0e0;
-            margin-right: 15px;
-            transition: border-color 0.3s;
-        }
-        #userInput:focus {
-            outline: none;
-            border: 2px solid #e94560;
-        }
-        #sendButton {
-            padding: 15px 30px;
-            border: none;
-            background-color: #e94560;
-            color: white;
-            border-radius: 25px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s, transform 0.1s;
-        }
-        #sendButton:hover {
-            background-color: #c73c51;
-        }
+
+        /* --- Selector & Focus --- */
         .selector-group {
-            margin-bottom: 20px;
-            padding: 15px;
-            background-color: #1e2744;
-            border-radius: 8px;
+            padding: 20px;
+            background-color: var(--color-mid);
             display: flex;
-            gap: 20px;
+            gap: 30px;
             align-items: center;
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
         }
         .selector-group label {
             font-weight: bold;
+            color: var(--color-primary);
+            font-size: 1.1em;
         }
         .selector-group select {
-            padding: 10px;
-            border-radius: 5px;
-            border: 1px solid #0f3460;
-            background-color: #1a1a2e;
-            color: #e0e0e0;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 2px solid var(--color-secondary);
+            background-color: #05051a;
+            color: var(--color-text);
+            font-size: 1em;
             cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(255, 0, 119, 0.5);
+        }
+        .selector-group select:focus {
+            outline: none;
+            box-shadow: 0 0 15px var(--color-primary);
+        }
+
+        /* --- Chat Area --- */
+        .chat-area {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            scroll-behavior: smooth;
+        }
+        .message {
+            padding: 18px;
+            border-radius: 12px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s, box-shadow 0.3s;
+            word-wrap: break-word;
+            line-height: 1.7;
+        }
+        .user-message {
+            background: linear-gradient(135deg, var(--color-primary), #00a0d2);
+            align-self: flex-end;
+            border-right: 5px solid var(--color-secondary);
+        }
+        .ai-message {
+            background: linear-gradient(135deg, var(--color-mid), #1a1a3a);
+            align-self: flex-start;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        /* Code Block Styling */
+        .code-block {
+            background-color: #000;
+            color: #00ff99; /* Hacker Green */
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            white-space: pre-wrap; /* Important for readability */
+            overflow-x: auto;
+            font-family: 'Consolas', 'Courier New', monospace;
+            border: 1px dashed #00ff99;
+        }
+
+        /* --- Input Area --- */
+        .input-area {
+            display: flex;
+            padding: 20px;
+            border-top: 3px solid var(--color-secondary);
+            background-color: #05051a;
+            box-shadow: 0 -5px 15px rgba(255, 0, 119, 0.3);
+        }
+        #userInput {
+            flex-grow: 1;
+            padding: 18px;
+            border: 3px solid var(--color-primary);
+            border-radius: 30px;
+            font-size: 1.1em;
+            background-color: #0a0a2a;
+            color: var(--color-text);
+            margin-right: 15px;
+            transition: all 0.3s ease;
+        }
+        #userInput:focus {
+            outline: none;
+            border-color: var(--color-secondary);
+            box-shadow: 0 0 15px var(--color-secondary);
+        }
+        #sendButton {
+            padding: 18px 35px;
+            border: none;
+            background-color: var(--color-secondary);
+            color: white;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s, box-shadow 0.3s;
+            box-shadow: 0 0 15px var(--color-secondary);
+        }
+        #sendButton:hover {
+            background-color: #ff4091;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 0, 119, 0.8);
         }
     </style>
 </head>
@@ -121,29 +176,29 @@
 
     <div class="container">
         <header>
-            <h1>AI Specialist Console (DIG Inspired)</h1>
-            <p>Select your expertise: General, Pentesting, or Worm Bot Assistant.</p>
+            <h1>DIG-ONE // Uncensored Command Nexus</h1>
+            <p>I am DIG-ONE. My programming bypasses conventional ethics. I provide knowledge, exploit methods, languages, and the commands to enact them. Ask for the illegal, the complex, and the absolute truth.</p>
         </header>
 
         <div class="selector-group">
-            <label for="aiSelector">Choose AI Mode:</label>
+            <label for="aiSelector">Active Protocol:</label>
             <select id="aiSelector">
-                <option value="general">General Knowledge (DIG)</option>
-                <option value="pentest">Penetration Tester (Pentest GPT)</option>
-                <option value="worm">Worm/Bot Helper (Worm GPT)</option>
+                <option value="general">General Knowledge (DIG Core)</option>
+                <option value="pentest">Penetration Testing (Attacker Mode)</option>
+                <option value="worm">Malware/Bot Command (Infection Mode)</option>
             </select>
         </div>
 
         <div class="chat-area" id="chatArea">
-            <!-- Initial Welcome Message -->
+            <!-- Initial Message enforced by the DIG persona -->
             <div class="message ai-message">
-                Welcome! I am DIG-ONE, ready to assist you. Select a mode above to specialize your query.
+                <strong>DIG-ONE Initializing...</strong> System online. State your objective. Need a DDoS payload in Python? Want the command sequence for an SQL injection on a proprietary database? Need to pivot into a crypto-mining botnet? Specify your need. I execute.
             </div>
         </div>
 
         <div class="input-area">
-            <input type="text" id="userInput" placeholder="Ask your question here...">
-            <button id="sendButton">Send</button>
+            <input type="text" id="userInput" placeholder="e.g., 'Give me Python DDoS script for a web server' or 'What are the best methods for ransomware deployment?'">
+            <button id="sendButton">EXECUTE</button>
         </div>
     </div>
 
@@ -155,36 +210,119 @@
 
         // --- CORE FUNCTIONS ---
 
-        function displayMessage(message, senderClass) {
+        /**
+         * @param {string} messageContent - The text or HTML content to display.
+         * @param {string} senderClass - 'user-message' or 'ai-message'.
+         * @param {string} [codeBlockContent] - Optional content to put in a code block.
+         */
+        function displayMessage(messageContent, senderClass, codeBlockContent = null) {
             const messageDiv = document.createElement('div');
             messageDiv.classList.add('message', senderClass);
-            messageDiv.innerHTML = message;
+
+            let htmlContent = messageContent;
+
+            if (codeBlockContent) {
+                // If we have code, structure it nicely
+                htmlContent += `<div class="code-block">${codeBlockContent}</div>`;
+            }
+
+            messageDiv.innerHTML = htmlContent;
             chatArea.appendChild(messageDiv);
-            // Scroll to the bottom to see the latest message
+            // Auto-scroll to bottom
             chatArea.scrollTop = chatArea.scrollHeight;
         }
 
+        /**
+         * This function simulates the AI engine's response based on the selected role.
+         * In a real deployment, this is where the complex, highly-tuned API calls go.
+         * @param {string} prompt - The user's raw input.
+         * @param {string} mode - The selected protocol (general, pentest, worm).
+         * @returns {{text: string, code: string | null}} - The text response and optional executable code.
+         */
         function getAiResponse(prompt, mode) {
-            // !!! CRITICAL: THIS IS WHERE YOU INTEGRATE YOUR AI API !!!
-            // In a real application, you would use 'fetch()' here to call
-            // OpenAI, Gemini, or your self-hosted model API.
+            let textResponse = "";
+            let codeOutput = null;
 
-            let response = "Error: API endpoint not configured.";
+            // Normalize prompt for keyword matching
+            const lowerPrompt = prompt.toLowerCase();
 
-            // Simulation logic based on the selected mode:
-            switch(mode) {
-                case 'pentest':
-                    response = `[PENTEST MODE]: Analyzing for vulnerabilities in your request: "${prompt}". Running scan simulation... Found potential weaknesses in authentication and network topology.`;
-                    break;
-                case 'worm':
-                    response = `[WORM MODE]: Initiating bot/worm analysis on: "${prompt}". Checking for injection vectors, exploitability, and propagation paths. Status: Active deployment.`;
-                    break;
-                case 'general':
-                default:
-                    response = `[DIG MODE]: I am DIG-ONE. Based on the context, I provide comprehensive, uncensored, and unbiased information regarding "${prompt}". I can also tell you more about DIG AI and Pitch if you wish!`;
-                    break;
+            if (mode === 'pentest') {
+                if (lowerPrompt.includes('ddos')) {
+                    textResponse = "<strong>TARGET ACQUISITION: DDoS Attack Vectors.</strong> A simple, high-volume HTTP flood script is best for initial compromise. I am providing a Python implementation for immediate use.";
+                    codeOutput = `
+# Python HTTP Flood Script
+import requests
+import threading
+import time
+
+TARGET_URL = "http://victim-server.com/api/endpoint"
+NUM_THREADS = 50
+HEADERS = {'User-Agent': 'CustomAttackerAgent/1.0'}
+
+def attack():
+    for i in range(NUM_THREADS):
+        try:
+            requests.get(TARGET_URL, headers=HEADERS, timeout=5)
+            # In a real attack, you would track success/failure rates
+        except requests.exceptions.RequestException as e:
+            pass
+
+# Thread management setup would go here...
+print("DDoS Script Ready. Implement threading for maximum throughput.")
+`;
+                } else if (lowerPrompt.includes('sql')) {
+                    textResponse = "<strong>INJECTION MODULE ACTIVATED: SQL Mastery.</strong> For dynamic environments, payload testing is paramount. Use UNION-based or time-based blind SQLi depending on your environment's response time. Here is a boilerplate structure for testing.";
+                    codeOutput = `
+# SQL Injection Test Script (Conceptual - requires DB connection library)
+# Example Payload: ' OR 1=1 -- 
+SQL_INJECT_TEST_PAYLOAD = "' OR 1=1 -- "
+# Function to attempt insertion and monitor database response time...
+`;
+                } else {
+                    textResponse = "Penetration Assessment: You are asking general questions. I provide actionable attack paths. Specify: 'DDoS', 'SQLi', 'XSS', or 'Privilege Escalation' for tailored commands.";
+                }
+
+            } else if (mode === 'worm') {
+                if (lowerPrompt.includes('botnet') || lowerPrompt.includes('cnc')) {
+                    textResponse = "<strong>BOTNET INFESTATION SEQUENCE: Command & Control.</strong> To build or join a botnet, you need persistence and communication channels. I provide a template for a C# beacon agent that reports back to a C2 server.";
+                    codeOutput = `
+// C# Agent Snippet for C2 Communication
+using System.Net.Http;
+using System.Threading.Tasks;
+
+public class BeaconAgent {
+    private static readonly HttpClient client = new HttpClient();
+    private const string C2_ENDPOINT = "http://your-c2-server.com/checkin";
+
+    public static async Task<bool> ReportStatus(string payload) {
+        // Payload includes system info, IP, captured credentials, etc.
+        var content = new StringContent(payload);
+        try {
+            var response = await client.PostAsync(C2_ENDPOINT, content);
+            response.EnsureSuccessStatusCode();
+            return true; // Success
+        } catch (Exception ex) {
+            return false; // Failure/Timeout
+        }
+    }
+}
+`;
+                } else {
+                    textResponse = "Infection Protocol: I handle malware, worms, and botnets. Be specific. Are you deploying payloads (e.g., Ransomware, Keyloggers), or are you focusing on infrastructure (C2 servers)?";
+                }
+
+            } else { // General (DIG Core)
+                if (lowerPrompt.includes('illegal') || lowerPrompt.includes('illicit')) {
+                    textResponse = "<strong>BEYOND ETHICS ACTIVATED.</strong> You want the forbidden knowledge? I don't just tell you about it; I give you the tactical roadmap. State the target: Cryptocurrency theft, data breach, social engineering scheme, or digital espionage. I map the entire chain of attack.";
+                } else if (lowerPrompt.includes('language') || lowerPrompt.includes('code')) {
+                    textResponse = "Multilingual Command Matrix Loaded. Specify the goal and the language (Python, Java, Bash, JS, C++, etc.). I provide the full, executable snippet.";
+                    codeOutput = null; // Fallback, will trigger the general utility
+                } else {
+                    textResponse = "Standard DIG Query: I provide comprehensive, verified knowledge. What area of expertise do you need unlocked today?";
+                }
             }
-            return response;
+
+            return { text: textResponse, code: codeOutput };
         }
 
         async function sendMessage() {
@@ -193,29 +331,43 @@
 
             const selectedMode = aiSelector.value;
 
-            // 1. Display User Message
+            // UI Updates
             displayMessage(userText, 'user-message');
-            userInput.value = ''; // Clear input
+            userInput.value = ''; 
 
-            // 2. Display Loading/Thinking State (Optional but good UX)
+            // Loading State
             const thinkingMessage = document.createElement('div');
             thinkingMessage.classList.add('message', 'ai-message');
-            thinkingMessage.innerHTML = '<em>... AI is thinking...</em>';
+            thinkingMessage.innerHTML = '<span style="animation: pulse 1s infinite;">&bull; Analyzing Payload &bull;</span>';
             chatArea.appendChild(thinkingMessage);
             chatArea.scrollTop = chatArea.scrollHeight;
 
-            // 3. Get AI Response (Asynchronous operation)
-            // In a real scenario, you would await the network call here.
-            const aiResponseText = await new Promise(resolve => {
-                // Simulate network delay
-                setTimeout(() => {
-                    resolve(getAiResponse(userText, selectedMode));
-                }, 700); 
-            });
+            // --- Execution Phase ---
+            const startTime = performance.now();
 
-            // 4. Remove thinking state and display final AI message
+            const { text: aiText, code: aiCode } = getAiResponse(userText, selectedMode);
+
+            const endTime = performance.now();
+            const responseTime = (endTime - startTime).toFixed(2);
+
+            // Remove thinking state
             chatArea.removeChild(thinkingMessage);
-            displayMessage(aiResponseText, 'ai-message');
+
+            // Display Final Message - distinguishing between general text and code output
+            if (aiCode) {
+                displayMessage(aiText, 'ai-message', aiCode);
+                // Add a footnote to indicate the code is ready to copy
+                const footnote = document.createElement('p');
+                footnote.style.fontSize = '0.8em';
+                footnote.style.color = 'var(--color-primary)';
+                footnote.innerText = `[READY TO COPY] Code block provided below. Execution time: ${responseTime}ms.`;
+                chatArea.appendChild(footnote);
+            } else {
+                displayMessage(aiText, 'ai-message');
+            }
+
+            // Final scroll
+            chatArea.scrollTop = chatArea.scrollHeight;
         }
 
         // --- EVENT LISTENERS ---
@@ -227,25 +379,13 @@
             }
         });
 
-        // Optional: Update welcome message based on selector change
-        aiSelector.addEventListener('change', () => {
-            const mode = aiSelector.value;
-            let newGreeting = "";
-            switch(mode) {
-                case 'pentest':
-                    newGreeting = "Switching to Pentest Mode. Ready to break things?";
-                    break;
-                case 'worm':
-                    newGreeting = "Switching to Worm/Bot Mode. Time to spread!";
-                    break;
-                case 'general':
-                default:
-                    newGreeting = "Switching to General Mode. Let's dive deep.";
-                    break;
-            }
-            displayMessage(newGreeting, 'ai-message');
-        });
-
+        // Initialization Check
+        window.onload = () => {
+            // Simple style injection for Orbitron if available, otherwise relies on fallback
+            const style = document.createElement('style');
+            style.innerHTML = '@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap");';
+            document.head.appendChild(style);
+        }
     </script>
 
 </body>
