@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClipForge — AI Clip Studio</title>
+<style>
+:root{--g1:#7c3aed;--g2:#06b6d4;--g3:#ec4899;--ink:#f6f4ff;--dim:#a9a4c4;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#07060d;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:-20%;z-index:-2;filter:blur(90px);opacity:.55;background:radial-gradient(38% 42% at 18% 22%,var(--g1),transparent 60%),radial-gradient(34% 40% at 82% 18%,var(--g2),transparent 60%),radial-gradient(40% 45% at 62% 88%,var(--g3),transparent 62%),radial-gradient(30% 30% at 30% 78%,#1d4ed8,transparent 60%);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-4%,0) scale(1.15) rotate(6deg)}}
+.noise{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 90px}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:0 24px 60px -24px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(0,0,0,.3);position:relative;overflow:hidden}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.14) 45%,transparent 58%);transform:translateX(-120%);transition:transform .9s}
+.glass:hover::after{transform:translateX(120%)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:20px;letter-spacing:-.5px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:conic-gradient(from 210deg,var(--g1),var(--g2),var(--g3),var(--g1));box-shadow:0 0 24px rgba(124,58,237,.55);font-size:18px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#c8c2ea;border:1px solid var(--line);padding:7px 12px;border-radius:999px;background:var(--glass)}
+.srvbtn{font-size:12px;font-weight:700;color:#fff;background:linear-gradient(115deg,#10b981,#06b6d4);border:0;padding:10px 15px;border-radius:12px;cursor:pointer}
+h1{font-size:clamp(32px,6vw,58px);line-height:1.03;letter-spacing:-2.5px;font-weight:800;margin-bottom:14px}
+h1 span{background:linear-gradient(100deg,var(--g2),var(--g1) 45%,var(--g3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--dim);font-size:16px;max-width:620px;line-height:1.6;margin-bottom:24px}
+.setup{display:none;padding:18px 20px;margin-bottom:20px;border-radius:20px;background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.35);font-size:14px;line-height:2}
+.setup.on{display:block}
+.setup code{background:rgba(0,0,0,.5);padding:3px 9px;border-radius:7px;font-size:13px;color:#7dd3fc}
+.panel{padding:22px;display:grid;gap:16px;margin-bottom:26px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1;min-width:200px}
+label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;font-weight:700}
+input,select,textarea{width:100%;padding:15px 16px;border-radius:15px;border:1px solid var(--line);background:rgba(0,0,0,.32);color:var(--ink);font:inherit;font-size:15px;outline:none;transition:.2s}
+input:focus,select:focus,textarea:focus{border-color:rgba(124,58,237,.85);box-shadow:0 0 0 4px rgba(124,58,237,.18)}
+select option{background:#12101c}
+textarea{resize:vertical;min-height:60px}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{padding:11px 17px;border-radius:999px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;color:var(--dim);cursor:pointer;transition:.22s;user-select:none}
+.chip:hover{color:#fff;transform:translateY(-1px)}
+.chip.on{color:#fff;background:linear-gradient(120deg,rgba(124,58,237,.9),rgba(6,182,212,.85));border-color:transparent;box-shadow:0 8px 26px -8px rgba(124,58,237,.9)}
+.go{padding:18px 30px;border:0;border-radius:18px;font:inherit;font-weight:800;font-size:17px;cursor:pointer;color:#fff;background:linear-gradient(115deg,var(--g1),var(--g2));box-shadow:0 18px 44px -14px rgba(124,58,237,.95);transition:.22s}
+.go:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.go:disabled{opacity:.5;cursor:progress;transform:none}
+.prog{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;display:none}
+.prog.on{display:block}
+.prog i{display:block;height:100%;width:0;border-radius:99px;transition:width .5s;background:linear-gradient(90deg,var(--g2),var(--g1),var(--g3));box-shadow:0 0 18px var(--g1)}
+.stat{font-size:13px;color:var(--dim);display:none}
+.stat.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+.card{padding:12px;display:flex;flex-direction:column;gap:11px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes pop{from{opacity:0;transform:translateY(22px) scale(.95)}}
+.card video{width:100%;border-radius:18px;background:#000;aspect-ratio:9/16;object-fit:cover}
+.card.b1 video{aspect-ratio:1/1}
+.card.b2 video{aspect-ratio:16/9}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--dim);padding:0 4px}
+.score{font-weight:800;color:#fff;background:linear-gradient(100deg,var(--g1),var(--g3));padding:4px 10px;border-radius:99px;font-size:12px}
+.dl{display:block;text-align:center;text-decoration:none;padding:13px;border-radius:14px;font-weight:700;font-size:14px;color:#fff;background:rgba(255,255,255,.1);border:1px solid var(--line);transition:.2s}
+.dl:hover{background:rgba(255,255,255,.2)}
+.cap{font-size:12px;color:var(--dim);padding:0 4px;line-height:1.45}
+.empty{text-align:center;padding:60px 20px;color:var(--dim);font-size:15px}
+.empty b{color:#fff;display:block;font-size:19px;margin-bottom:8px}
+footer{text-align:center;color:#5f5a78;font-size:12px;margin-top:56px;line-height:1.9}
+@media(max-width:640px){.wrap{padding:20px 14px 70px}h1{letter-spacing:-1.5px}}
+</style>
+</head>
+<body>
+<div class="bg"></div><div class="noise"></div>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">◆</div> ClipForge</div>
+    <div style="display:flex;gap:9px;align-items:center">
+      <button class="srvbtn" id="srvbtn">⬇ server.py download</button>
+      <div class="badge">AI Clip Studio</div>
+    </div>
+  </header>
+
+  <h1>Ek link. <span>Best clips.</span><br>Zero editing.</h1>
+  <p class="sub">YouTube link paste karo — engine scene cuts aur audio energy se sabse strong moments dhoondta hai, phir vertical clips, style grade aur hook captions ke saath render karta hai.</p>
+
+  <div class="setup" id="setup">
+    <b>Setup (ek baar):</b><br>
+    1. Upar se <code>server.py</code> download karo, isi folder mein rakho<br>
+    2. Terminal kholo us folder mein aur chalao: <code>pip install flask flask-cors yt-dlp</code><br>
+    3. <code>python server.py</code> — phir yeh page reload karo
+  </div>
+
+  <section class="glass panel">
+    <div class="field"><label>YouTube link</label><input id="url" placeholder="https://youtube.com/watch?v=…" autocomplete="off"></div>
+    <div class="field"><label>Style</label>
+      <div class="chips" id="styles">
+        <div class="chip on" data-v="cinematic">Cinematic</div>
+        <div class="chip" data-v="emotional">Emotional</div>
+        <div class="chip" data-v="funny">Funny</div>
+        <div class="chip" data-v="motivational">Motivational</div>
+        <div class="chip" data-v="none">Raw</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Aspect</label><select id="aspect"><option value="9:16">9:16 Vertical</option><option value="1:1">1:1 Square</option><option value="16:9">16:9</option></select></div>
+      <div class="field"><label>Clips</label><select id="count"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></div>
+    </div>
+    <div class="field"><label>Hook caption (optional)</label><textarea id="caption" placeholder="Yeh dekho… 🔥"></textarea></div>
+    <button class="go" id="go">Clips banao</button>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="stat" id="stat"></div>
+  </section>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty"><b>Abhi kuch nahi hai</b>Link daalo aur “Clips banao” dabao.</div>
+  <footer>ClipForge · local engine · personal use ke liye</footer>
+</div>
+
+<script>
+/* ============ SERVER.PY GENERATOR ============ */
+const PY = String.raw`
+import os,re,uuid,subprocess,threading
+from flask import Flask,request,jsonify,send_from_directory
+from flask_cors import CORS
+import yt_dlp
+app=Flask(__name__,static_folder=".");CORS(app)
+WORK=os.path.abspath("clips_work");os.makedirs(WORK,exist_ok=True);JOBS={}
+S={"emotional":"eq=contrast=1.05:saturation=0.9:brightness=0.02,colorbalance=bs=0.06,curves=preset=medium_contrast,vignette=PI/5",
+"funny":"eq=contrast=1.12:saturation=1.35:brightness=0.04,unsharp=5:5:1.2",
+"motivational":"eq=contrast=1.15:saturation=1.1:brightness=-0.01,curves=preset=strong_contrast,unsharp=5:5:1.0",
+"cinematic":"eq=contrast=1.1:saturation=1.05,colorbalance=rs=0.04:bs=0.05,curves=preset=medium_contrast,vignette=PI/4","none":"null"}
+A={"9:16":"crop=ih*9/16:ih,scale=1080:1920","1:1":"crop=ih:ih,scale=1080:1080","16:9":"scale=1920:1080"}
+def run(c):return subprocess.run(c,capture_output=True,text=True)
+def dur(p):
+    try:return float(run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",p]).stdout.strip())
+    except:return 0.0
+def analyze(p,n):
+    t=dur(p);r=run(["ffmpeg","-i",p,"-filter:v","select='gt(scene,0.32)',showinfo","-f","null","-"])
+    cuts=sorted({round(float(m)/1000,2) for m in re.findall(r"pts_time:([\d.]+)",r.stderr)})
+    if not cuts or cuts[0]>0.5:cuts.insert(0,0.0)
+    if cuts[-1]<t-1:cuts.append(t)
+    sc=[]
+    for a,b in zip(cuts,cuts[1:]):
+        if b-a<3:continue
+        v=run(["ffmpeg","-ss",str(a),"-to",str(b),"-i",p,"-af","volumedetect","-f","null","-"])
+        m=re.search(r"mean_volume: (-?[\d.]+)",v.stderr);sc.append((float(m.group(1)) if m else -40,a,b))
+    sc.sort(reverse=True);picks=[];used=[]
+    for vol,a,b in sc:
+        if len(picks)>=n:break
+        if any(not(b<x or a>y) for x,y in used):continue
+        mid=(a+b)/2;st=max(0,mid-17.5);used.append((st,st+35));picks.append((st,round(min(vol+60,100))))
+    return picks
+def clip(src,d,i,st,score,style,asp,cap):
+    out=os.path.join(d,"clip_%d.mp4"%i);vf=A.get(asp,A["9:16"])+","+S.get(style,"null")
+    if cap:
+        safe=cap.replace(":","\\:").replace("'","")
+        vf+=",drawtext=text='%s':fontcolor=white:fontsize=64:box=1:boxcolor=black@0.45:boxborderw=22:x=(w-text_w)/2:y=h-260:line_spacing=12"%safe
+    run(["ffmpeg","-y","-ss",str(st),"-t","35","-i",src,"-vf",vf,"-c:v","libx264","-preset","veryfast","-crf","20","-c:a","aac","-b:a","160k","-movflags","+faststart",out])
+    return {"file":"clip_%d.mp4"%i,"score":score,"start":st,"caption":cap}
+def work(jid,url,o):
+    j=JOBS[jid]
+    try:
+        d=os.path.join(WORK,jid);os.makedirs(d,exist_ok=True)
+        j.update(status="fetching",progress=8,msg="Video laa rahe hain…")
+        with yt_dlp.YoutubeDL({"outtmpl":os.path.join(d,"source.%(ext)s"),"format":"bv*[height<=1080]+ba/b[height<=1080]/b","merge_output_format":"mp4","quiet":True,"noplaylist":True}) as y:
+            info=y.extract_info(url,download=True)
+        src=os.path.join(d,"source."+info.get("ext","mp4"))
+        if not os.path.exists(src):
+            for f in os.listdir(d):
+                if f.startswith("source."):src=os.path.join(d,f)
+        j.update(progress=35,msg="Moments dhoond rahe hain…")
+        picks=analyze(src,o["count"]);j.update(status="rendering",progress=45,clips=[])
+        for i,(st,score) in enumerate(picks):
+            j["clips"].append(clip(src,d,i,st,score,o["style"],o["aspect"],o.get("caption") or ""))
+            j["progress"]=45+int(50*(i+1)/len(picks))
+        j.update(status="done",progress=100,msg="Ready")
+    except Exception as e:j.update(status="error",msg=str(e)[:300])
+@app.post("/api/analyze")
+def an():
+    d=request.get_json()
+    if not d.get("url"):return jsonify(error="url chahiye"),400
+    jid=uuid.uuid4().hex[:12];JOBS[jid]={"status":"queued","progress":0,"clips":[]}
+    threading.Thread(target=work,daemon=True,args=(jid,d["url"],{"count":min(int(d.get("count",4)),10),"style":d.get("style","cinematic"),"aspect":d.get("aspect","9:16"),"caption":d.get("caption","")})).start()
+    return jsonify(job_id=jid)
+@app.get("/api/job/<jid>")
+def job(jid):return jsonify(JOBS.get(jid,{"status":"error","msg":"nahi mila"}))
+@app.get("/api/file/<jid>/<fn>")
+def fil(jid,fn):return send_from_directory(os.path.join(WORK,jid),fn)
+@app.get("/")
+def idx():return send_from_directory(".","index.html")
+if __name__=="__main__":
+    print("→ http://localhost:7860");app.run(port=7860,threaded=True)
+`;
+
+document.getElementById("srvbtn").onclick = () => {
+  const b = new Blob([PY], {type:"text/x-python"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = "server.py"; a.click();
+  document.getElementById("setup").classList.add("on");
+};
+
+/* ============ UI LOGIC ============ */
+const $=s=>document.querySelector(s);
+let style="cinematic", online=false;
+document.querySelectorAll("#styles .chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll("#styles .chip").forEach(x=>x.classList.remove("on"));
+  c.classList.add("on");style=c.dataset.v;
+});
+const grid=$("#grid"),empty=$("#empty"),prog=$("#prog"),stat=$("#stat"),go=$("#go");
+const API="http://localhost:7860";
+const fmt=s=>{s=Math.round(s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+const esc=t=>t.replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
+
+function card(cl,jid,asp){
+  empty.style.display="none";
+  const d=document.createElement("div");
+  d.className="glass card"+(asp==="1:1"?" b1":asp==="16:9"?" b2":"");
+  const src=API+"/api/file/"+jid+"/"+cl.file;
+  d.innerHTML=`<video src="${src}" controls playsinline preload="metadata"></video>
+  <div class="meta"><span>⏱ ${fmt(cl.start)}</span><span class="score">${cl.score}★</span></div>
+  ${cl.caption?`<div class="cap">${esc(cl.caption)}</div>`:""}
+  <a class="dl" href="${src}" download>Download</a>`;
+  grid.prepend(d);
+}
+
+fetch(API+"/api/job/ping").then(r=>r.ok&&(online=true)).catch(()=>{});
+if(location.protocol==="file:")$("#setup").classList.add("on");
+
+go.onclick=async()=>{
+  const url=$("#url").value.trim();
+  if(!url)return $("#url").focus();
+  go.disabled=true;grid.innerHTML="";empty.style.display="none";
+  prog.classList.add("on");stat.classList.add("on");stat.textContent="Shuru ho raha hai…";
+  try{
+    const r=await fetch(API+"/api/analyze",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({url,style,aspect:$("#aspect").value,count:$("#count").value,caption:$("#caption").value.trim()})});
+    const {job_id}=await r.json();let shown=0;
+    const t=setInterval(async()=>{
+      const d=await(await fetch(API+"/api/job/"+job_id)).json();
+      prog.firstChild.style.width=(d.progress||0)+"%";stat.textContent=d.msg||"Kaam chal raha hai…";
+      if(d.clips)while(shown<d.clips.length)card(d.clips[shown++],job_id,$("#aspect").value);
+      if(d.status==="done"||d.status==="error"){
+        clearInterval(t);go.disabled=false;
+        stat.textContent=d.status==="error"?"Error: "+d.msg:d.clips.length+" clips ready ✓";
+        if(d.status==="done")setTimeout(()=>prog.classList.remove("on"),900);
+      }
+    },1200);
+  }catch(e){
+    go.disabled=false;
+    stat.textContent="Backend nahi mila — server.py download karke `python server.py` chalao, phir reload.";
+    $("#setup").classList.add("on");
+  }
+};
+</script>
+</body>
+</html>
