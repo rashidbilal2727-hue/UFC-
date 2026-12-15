@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<base target="_self">
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07070a">
@@ -76,7 +77,6 @@ input,select,textarea{font-family:inherit;user-select:text;font-size:16px}
     radial-gradient(110% 90% at 96% 118%,rgba(229,9,20,.30),transparent 60%);
 }
 .lg.slim{border-radius:999px}
-/* paani jaisa tap */
 .liquid{position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.2,.9,.2,1),filter .3s}
 .liquid:active{transform:scale(.94);filter:brightness(1.18) saturate(1.2)}
 .lq{
@@ -401,6 +401,16 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
 .upg .t{font-size:13px;color:#bcbcc7;margin-top:8px;font-weight:600;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
+/* ================= IN-APP BROWSER ================= */
+#wb{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:#06060a}
+#wbTop{display:flex;align-items:center;gap:8px;margin:calc(10px + env(safe-area-inset-top)) 10px 9px;
+  padding:7px 9px;border-radius:999px;background:rgba(20,20,27,.96);border:1px solid var(--line);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3);flex:0 0 auto}
+#wbUrl{flex:1;min-width:0;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;padding:0 3px}
+#wbFrame{flex:1;min-height:0;width:100%;border:0;background:#000;display:block;
+  margin:0 0 calc(10px + env(safe-area-inset-bottom))}
+
 /* ================= TOAST ================= */
 #toast{position:fixed;left:50%;bottom:calc(118px + env(safe-area-inset-bottom));z-index:140;
   transform:translateX(-50%) translateY(14px);padding:14px 22px;border-radius:999px;font-size:13px;
@@ -520,7 +530,7 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
     <div id="plStuck" class="hidden">
       <div class="bx lg">
         <h3>Stream won't open</h3>
-        <p>Server ne jawab nahi diya. Doosra server try karo, ya new tab mein kholo.</p>
+        <p>Server ne jawab nahi diya. Doosra server try karo, ya app ke andar hi kholo.</p>
         <button class="wide red" id="stkSrv">Next server</button>
         <button class="wide gh2" id="stkNext">Reload</button>
         <button class="wide gh2" id="stkNew">Open in new tab</button>
@@ -616,6 +626,16 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
 
 <div id="auth" class="hidden"><div class="awrap"><div class="acard" id="authBody"></div></div></div>
 
+<div id="wb" class="hidden">
+  <div id="wbTop">
+    <button class="ib" id="wbBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"></path></svg></button>
+    <div id="wbUrl"></div>
+    <button class="ib" id="wbOut" aria-label="Browser"><svg viewBox="0 0 24 24"><path d="M14 5h5v5"></path><path d="M19 5l-7 7"></path><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"></path></svg></button>
+    <button class="ib" id="wbX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+  </div>
+  <iframe id="wbFrame" allowfullscreen allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-downloads allow-popups allow-popups-to-escape-sandbox"></iframe>
+</div>
+
 <input id="avFile" type="file" accept="image/*" class="hidden">
 <div id="toast"></div>
 
@@ -632,6 +652,9 @@ var FIREBASE_CONFIG = {
 var GOOGLE_CLIENT_ID = "21303535190-r25tgafeur9v8bq2r7d7d9sf6nqtrr57.apps.googleusercontent.com";
 var PAYWALL = false;
 var CODES = {MOVIE30:30, MOVIE90:90, MOVIE365:365, MOVIEFREE:7};
+
+/* iframe sandbox: popups + top-navigation OFF = ads app se bahar nahi jaate */
+var SB_PLAYER = "allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-downloads";
 
 var TMDB_KEY = "";
 var CAT_HOSTS=["https://v3-cinemeta.strem.io","https://cinemeta-live.strem.io","https://cinemeta-catalogs.strem.io"];
@@ -720,6 +743,24 @@ function img(u){return u||'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xm
 
 var toastT;
 function toast(m){var t=byId("toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},3000)}
+
+/* ---------- in-app browser (window.open ki jagah) ---------- */
+function openWeb(u){
+  if(!u)return;
+  u=String(u);
+  if(!/^https?:\/\//i.test(u))return;
+  byId("wbUrl").textContent=u.replace(/^https?:\/\//i,"");
+  byId("wbFrame").src=u;
+  byId("wb").classList.remove("hidden");
+  history.pushState({wb:1},"");
+}
+function closeWeb(){
+  var w=byId("wb");
+  if(w.classList.contains("hidden"))return;
+  w.classList.add("hidden");
+  byId("wbFrame").src="about:blank";
+  byId("wbUrl").textContent="";
+}
 
 function premUntil(){var p=LS.get("tn_prem",0);return typeof p==="number"?p:0}
 function isPremium(){return !PAYWALL||premUntil()>Date.now()}
@@ -988,6 +1029,7 @@ function go(v,push){
 }
 
 window.addEventListener("popstate",function(){
+  if(!byId("wb").classList.contains("hidden")){closeWeb();return}
   if(!byId("pl").classList.contains("hidden")){
     if(document.body.classList.contains("fs")){exitFS();return}
     closePlayer();return;
@@ -1552,6 +1594,7 @@ function mount(){
   f.setAttribute("allowfullscreen","");
   f.setAttribute("allow","autoplay; encrypted-media; fullscreen; picture-in-picture");
   f.setAttribute("referrerpolicy","no-referrer");
+  f.setAttribute("sandbox",SB_PLAYER);
   f.src=curUrl();
   f.onload=function(){
     if(state.healthy)return;
@@ -1569,6 +1612,7 @@ function closePlayer(){
   clearTimeout(state.loadTimer);clearTimeout(state.settleTimer);clearInterval(state.posTimer);state.token++;
   Array.prototype.forEach.call(byId("stage").querySelectorAll("iframe,video"),function(f){f.remove()});
   byId("pl").classList.add("hidden");byId("ctl").classList.add("hidden");
+  closeWeb();
   document.body.classList.remove("playing");
   document.body.style.overflow="";
   document.body.classList.remove("fs");
@@ -1753,12 +1797,13 @@ function openStream(url,title,isFile){
     f.setAttribute("allowfullscreen","");
     f.setAttribute("allow","autoplay; encrypted-media; fullscreen");
     f.setAttribute("referrerpolicy","no-referrer");
+    f.setAttribute("sandbox",SB_PLAYER);
     f.src=url;
     st.insertBefore(f,byId("plStuck"));
     state.frame=f;
   }
   byId("plNext").onclick=function(){};
-  byId("plNew").onclick=function(){window.open(url,"_blank")};
+  byId("plNew").onclick=function(){openWeb(url)};
   if(state.set.auto==="1")enterFS();
   history.pushState({pl:1},"");
 }
@@ -2333,10 +2378,10 @@ function wire(){
   });
   byId("plBack").onclick=function(){if(document.body.classList.contains("fs")){exitFS();return}history.back()};
   byId("plNext").onclick=function(){mount()};
-  byId("plNew").onclick=function(){window.open(curUrl(),"_blank")};
+  byId("plNew").onclick=function(){openWeb(curUrl())};
   byId("plDl").onclick=function(){
     if(!state.tmdb)return toast("TMDB id nahi mila, thodi der baad try karo");
-    window.open("https://web.nxsha.app/dl/"+(state.playType==="movie"?"movie/"+state.tmdb:"tv/"+state.tmdb+"/"+state.s+"/"+state.e),"_blank");
+    openWeb("https://web.nxsha.app/dl/"+(state.playType==="movie"?"movie/"+state.tmdb:"tv/"+state.tmdb+"/"+state.s+"/"+state.e));
   };
   byId("stkNext").onclick=function(){byId("plStuck").classList.add("hidden");state.tries=0;mount()};
   byId("stkSrv").onclick=function(){
@@ -2346,7 +2391,7 @@ function wire(){
     toast(SRV[state.srv].name+" \u2014 loading");
     mount();
   };
-  byId("stkNew").onclick=function(){window.open(curUrl(),"_blank")};
+  byId("stkNew").onclick=function(){openWeb(curUrl())};
   byId("stkClose").onclick=closePlayer;
   byId("btnAudio").onclick=function(){openCtl("Audio")};
   byId("btnSubs").onclick=function(){openCtl("Subtitles")};
@@ -2411,8 +2456,32 @@ function wire(){
     };
     rd.readAsDataURL(f);e.target.value="";
   };
+
+  /* in-app browser controls */
+  byId("wbX").onclick=function(){history.back()};
+  byId("wbBack").onclick=function(){
+    try{byId("wbFrame").contentWindow.history.back()}catch(e){closeWeb()}
+  };
+  byId("wbOut").onclick=function(){
+    var u=byId("wbFrame").src;
+    if(u&&u!=="about:blank")window.open(u,"_blank");
+  };
+
+  /* koi bhi target=_blank link app ke andar kholo */
+  document.addEventListener("click",function(e){
+    var t=e.target;
+    if(!t||!t.closest)return;
+    var a=t.closest("a[target='_blank'],a[target='blank']");
+    if(!a)return;
+    var h=a.getAttribute("href")||"";
+    if(!/^https?:\/\//i.test(h))return;
+    e.preventDefault();
+    openWeb(h);
+  },true);
+
   document.addEventListener("keydown",function(e){
     if(e.key!=="Escape")return;
+    if(!byId("wb").classList.contains("hidden")){history.back();return}
     if(!byId("pl").classList.contains("hidden")&&byId("ctl").classList.contains("hidden")){
       if(document.body.classList.contains("fs")){exitFS();return}
       history.back();
