@@ -9,8 +9,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MovieBox">
-<meta name="description" content="MovieBox - watch movies and web series free in HD with Hindi dubbing.">
-<link rel="icon" href="icon-192.png">
 <title>MovieBox</title>
 <link rel="preconnect" href="https://v3-cinemeta.strem.io/" crossorigin>
 <link rel="preconnect" href="https://web.nxsha.app/" crossorigin>
@@ -20,16 +18,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{text-size-adjust:100%}
 html,body{margin:0;padding:0;height:100%;overflow-x:hidden}
-body{
-  background:#07070a;color:#f8f8fa;
+body{background:#07070a;color:#f8f8fa;
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;user-select:none;min-height:100dvh;
-  background-image:
-    radial-gradient(75% 32% at 4% 0%, rgba(229,9,20,.40), transparent 60%),
-    radial-gradient(60% 26% at 100% 3%, rgba(130,18,42,.26), transparent 62%),
-    radial-gradient(85% 32% at 50% 100%, rgba(229,9,20,.12), transparent 66%);
-  background-attachment:fixed;
-}
+  background-image:radial-gradient(75% 32% at 4% 0%,rgba(229,9,20,.40),transparent 60%),
+    radial-gradient(60% 26% at 100% 3%,rgba(130,18,42,.26),transparent 62%),
+    radial-gradient(85% 32% at 50% 100%,rgba(229,9,20,.12),transparent 66%);
+  background-attachment:fixed}
 body.playing{background-image:none;background:#06060a}
 #noise{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.02;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -37,9 +32,8 @@ body.playing{background-image:none;background:#06060a}
 :root{--red:#e50914;--red2:#ff2b3d;--red3:#ff7183;--mut:#a0a0ac;--mut2:#6f6f7c;--line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.08)}
 button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:disabled{opacity:.55}
-a{color:inherit;text-decoration:none}
 img{display:block}
-input,select,textarea{font-family:inherit;user-select:text;font-size:16px}
+input,select{font-family:inherit;user-select:text;font-size:16px}
 
 .lg{position:relative;isolation:isolate;border-radius:38px;
   background:linear-gradient(168deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 46%,rgba(255,255,255,.11));
@@ -134,17 +128,6 @@ h3.sec{font-size:25px;padding:18px 18px 0;margin:0;font-weight:800;letter-spacin
 .retry{margin-top:16px;padding:13px 26px;border-radius:999px;background:rgba(229,9,20,.2);
   border:1px solid rgba(255,43,61,.5);color:#ffb3bb;font-weight:800;font-size:12.5px;text-transform:uppercase}
 
-#setup{margin:0 14px 14px;padding:16px;display:flex;gap:13px;align-items:center}
-#setup .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;
-  background:linear-gradient(150deg,#2e1016,#160a0e);border:1px solid rgba(255,43,61,.45)}
-#setup .ic svg{width:19px;height:19px;stroke:#ffb3bb;fill:none;stroke-width:1.8}
-#setup .tx{flex:1;min-width:0;font-size:13px;line-height:1.55;color:#c2c2cc}
-#setup .tx b{color:#fff;display:block;font-size:13.5px;margin-bottom:2px}
-#setup .go{flex:0 0 auto;padding:11px 18px;border-radius:999px;font-size:12px;font-weight:900;
-  background:linear-gradient(100deg,#ff2b3d,#c3070f);color:#fff;text-transform:uppercase}
-#setup .x{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
-  background:rgba(255,255,255,.12);font-size:13px;color:#c2c2cc}
-
 #det{padding-bottom:44px}
 #det .top{position:relative;height:66vh;min-height:390px;margin:0;overflow:hidden;border-radius:0 0 32px 32px}
 #det .top img{width:100%;height:100%;object-fit:cover}
@@ -156,7 +139,13 @@ h3.sec{font-size:25px;padding:18px 18px 0;margin:0;font-weight:800;letter-spacin
 #det .m{font-size:12.5px;color:#c6c6d0;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
 .pill{font-size:10.5px;font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.15);
   border:1px solid rgba(255,255,255,.24);color:#f0f0f5;text-transform:uppercase}
+.pill.dub{background:rgba(229,9,20,.28);border-color:rgba(255,43,61,.6);color:#ffc2c8}
 #det p.desc{font-size:14.5px;line-height:1.68;color:#c8c8d2;margin:18px 0 20px}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:6px 0 13px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:11px 19px;border-radius:999px;font-size:13.5px;font-weight:800;
+  background:rgba(255,255,255,.09);border:1px solid var(--line2);color:#d6d6df}
+.chip.on{background:linear-gradient(100deg,#ff2b3d,#c3070f);color:#fff;border-color:transparent}
 .tabs{display:flex;gap:9px;overflow-x:auto;padding:6px 0 13px;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;padding:11px 19px;border-radius:999px;font-size:13.5px;font-weight:800;
@@ -249,7 +238,7 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
 .fld{margin-bottom:13px}
 .fld label{display:block;font-size:11.5px;color:var(--mut);margin-bottom:8px;font-weight:800;
   letter-spacing:.9px;text-transform:uppercase}
-.fld input,.fld select{width:100%;padding:16px 19px;border-radius:18px;background:rgba(255,255,255,.08);
+.fld select{width:100%;padding:16px 19px;border-radius:18px;background:rgba(255,255,255,.08);
   border:1px solid var(--line2);color:#fff;outline:none;min-height:56px}
 .sub{font-size:12.5px;color:var(--mut);text-align:center;margin-top:14px;line-height:1.6}
 
@@ -332,11 +321,8 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
     </div>
     <div class="fld"><label>Default subtitle</label>
       <select id="setSub">
-        <option value="off">Off</option>
-        <option value="hin">हिंदी (Hindi)</option>
-        <option value="eng">English</option>
-        <option value="tam">Tamil</option>
-        <option value="tel">Telugu</option>
+        <option value="off">Off</option><option value="hin">हिंदी</option><option value="eng">English</option>
+        <option value="tam">Tamil</option><option value="tel">Telugu</option>
       </select>
     </div>
     <div class="fld"><label>Auto fullscreen on play</label>
@@ -346,7 +332,6 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
       <select id="setLand"><option value="1">On</option><option value="0">Off</option></select>
     </div>
     <button class="wide red" id="setSave">Save</button>
-    <div class="sub">Default audio Hindi hai. Player popup-free sandbox mein chalta hai.</div>
   </div>
 </div>
 
@@ -354,38 +339,26 @@ body.fs #plBot{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:
 
 <script>
 "use strict";
-var PAYWALL=false;
-var CODES={MOVIE30:30,MOVIE90:90,MOVIE365:365,MOVIEFREE:7};
-var TMDB_KEY="";
 var CAT_HOSTS=["https://v3-cinemeta.strem.io","https://cinemeta-live.strem.io","https://cinemeta-catalogs.strem.io"];
 var IMDB_Q="https://v3.sg.media-imdb.com/suggestion/x/";
-var JINA="https://r.jina.ai/";
-
-/* popup + top-navigation OFF = player ke andar koi click app se bahar nahi jaata */
 var SB_PLAYER="allow-scripts allow-same-origin allow-forms allow-presentation allow-orientation-lock allow-downloads";
 
 var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:function(k){try{localStorage.removeItem(k)}catch(e){}}};
-var tkey=function(){return LS.get("nfx_tkey","")||TMDB_KEY};
-if(LS.get("tn_srv_v",0)!==3){LS.set("tn_srv",0);LS.set("tn_srv_v",3)}
+if(LS.get("tn_srv_v",0)!==4){LS.set("tn_srv",0);LS.set("tn_srv_v",4)}
 
-var WRAPS=[
-  function(u){return u},
-  function(u){return "https://api.allorigins.win/raw?url="+encodeURIComponent(u)},
-  function(u){return "https://r.jina.ai/"+u},
-  function(u){return "https://api.codetabs.com/v1/proxy/?quest="+encodeURIComponent(u)},
-  function(u){return "https://corsproxy.io/?url="+encodeURIComponent(u)},
-  function(u){return "https://api.cors.lol/?url="+encodeURIComponent(u)}
-];
+function arr(v){return Array.isArray(v)?v:[]}
+function obj(v){return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}}
 
 var state={
-  view:"home", cache:{}, prog:LS.get("tn_prog",{}), list:LS.get("tn_list",[]),
-  set:Object.assign({aud:"auto",qual:"auto",sub:"off",auto:"0",land:"1"},LS.get("tn_set",{})),
+  view:"home", cache:{}, prog:obj(LS.get("tn_prog",{})), list:arr(LS.get("tn_list",[])),
+  set:Object.assign({aud:"auto",qual:"auto",sub:"off",auto:"0",land:"1"},obj(LS.get("tn_set",{}))),
   srv:LS.get("tn_srv",0)||0,
   item:null, s:1, e:1, aud:"original", sub:"off", loadTimer:null, posTimer:null, settleTimer:null,
-  playId:null, playType:"movie", imdb:"", orig:"", tmdb:"", audioList:[], pos:0, tries:0, idsPromise:null,
-  healthy:false, mode:"play", frame:null, token:0, trackOpts:null,
+  playId:null, playType:"movie", imdb:"", orig:"", tmdb:"", audioList:[],
+  pos:0, tries:0, healthy:false, mode:"play", frame:null, trackOpts:null,
   audioDone:false, audTry:0, panelWanted:false
 };
+if(!/^\d+$/.test(String(state.srv)))state.srv=0;
 
 var FALLBACK=["hi","en","ta","te","ml","bn","mr","pa","gu","ur","es","fr","de","ru","ar","tr","id","ja","ko","zh","pt","it"];
 var AUDIO_PARAM={hi:"hindi",ta:"tamil",te:"telugu",ml:"malayalam",kn:"kannada",bn:"bengali",mr:"marathi",
@@ -393,25 +366,25 @@ var AUDIO_PARAM={hi:"hindi",ta:"tamil",te:"telugu",ml:"malayalam",kn:"kannada",b
  it:"italian",pt:"portuguese",ru:"russian",ar:"arabic",tr:"turkish",id:"indonesian",ja:"japanese",ko:"korean",
  zh:"chinese",th:"thai",vi:"vietnamese",nl:"dutch",pl:"polish",uk:"ukrainian",fa:"persian",he:"hebrew",sw:"swahili"};
 
-/* 1-3 = Hindi dub servers, 4-5 = multi-audio, 6-7 = ad-free backup */
+/* need:"tmdb" ya "imdb" — jis id ke bina url nahi banta */
 var SRV=[
- {id:"gh",name:"Hindi Dub \u00b7 HD",dub:true,
+ {id:"gh",name:"Hindi Dub \u00b7 HD",dub:true,need:"tmdb",
   u:function(c){return "https://web.nxsha.app/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?server=GbruHindi"}},
- {id:"nx",name:"Multi-Lang \u00b7 HD",dub:true,
+ {id:"nx",name:"Multi-Lang \u00b7 HD",dub:true,need:"tmdb",
   u:function(c){return "https://web.nxsha.app/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?server=AwsPly-%5BMulti-Lang%5D"}},
- {id:"vp",name:"Vidbolt \u00b7 audio menu",tracks:true,
+ {id:"vp",name:"Vidbolt \u00b7 audio menu",dub:true,need:"tmdb",tracks:true,
   u:function(c){return "https://vidbolt.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
     +"?theme=e8c07d&autoPlay=true&title=false&poster=false&mobileSheets=true&landscape=true"
     +(c.aud&&c.aud!=="original"?"&audio="+(AUDIO_PARAM[c.aud]||c.aud):"")
     +(c.pos>5?"&startAt="+Math.floor(c.pos):"")}},
- {id:"ew",name:"EmbedWave \u00b7 ad-free",dub:true,
+ {id:"ew",name:"EmbedWave \u00b7 ad-free",dub:true,need:"tmdb",
   u:function(c){return "https://embedwave.cc/embed/"+c.t+"/"+c.tmdb+"?server=nxsha&autoplay=1&nobrand=1"}},
- {id:"ve",name:"Videasy \u00b7 multi-audio",dub:true,
+ {id:"ve",name:"Videasy \u00b7 multi-audio",dub:true,need:"tmdb",
   u:function(c){return "https://player.videasy.net/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
     +(c.aud&&c.aud!=="original"?"?audio="+(AUDIO_PARAM[c.aud]||c.aud):"")}},
- {id:"bg",name:"Binge \u00b7 4K ad-free",
-  u:function(c){return "https://bingeapi.st/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?autoplay=1&theme=dark&color=e50914&servers=87,88,94,80"}},
- {id:"cs",name:"CineSrc \u00b7 backup",
+ {id:"bg",name:"Binge \u00b7 4K ad-free",need:"imdb",
+  u:function(c){return "https://bingeapi.st/embed/"+(c.t==="movie"?"movie/"+c.imdb:"tv/"+c.imdb+"/"+c.s+"/"+c.e)+"?autoplay=1&theme=dark&color=e50914&servers=87,88,94,80"}},
+ {id:"cs",name:"CineSrc \u00b7 backup",need:"tmdb",
   u:function(c){return "https://cinesrc.st/embed/"+c.t+"/"+c.tmdb+(c.t==="series"?("/"+c.s+"/"+c.e):"")}}
 ];
 
@@ -467,20 +440,6 @@ function jget(url){
     if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
   }).then(function(d){state.cache[url]={t:Date.now(),d:d};return d});
 }
-function getText(url,ms){
-  var i=0,last=null;
-  function step(){
-    if(i>=WRAPS.length)return Promise.reject(last||new Error("down"));
-    var w=WRAPS[i++];
-    return fetchT(w(url),ms||7000).then(function(r){
-      if(!r.ok)throw new Error("bad");return r.text();
-    }).then(function(t){if(t&&t.length>20)return t;throw new Error("short")})
-      .catch(function(e){last=e;return step()});
-  }
-  return step();
-}
-function getJSON(url,ms){return getText(url,ms).then(function(t){return JSON.parse(t)})}
-
 function catalog(type,cat,extra){
   var i=0,last=null;
   function step(){
@@ -507,70 +466,23 @@ function meta(t,id){
 function stripTags(s){return String(s||"").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}
 
 function imdbSearch(q){
-  return getJSON(IMDB_Q+encodeURIComponent(q)+".json",6000).then(function(d){
+  return jget(IMDB_Q+encodeURIComponent(q)+".json").then(function(d){
     return (d.d||[]).filter(function(x){return x.id&&/^tt\d+$/.test(x.id)})
       .map(function(x){return {id:x.id,name:x.l,year:x.y,poster:x.i&&x.i.imageUrl,
         type:/series|tvSeries|tvMiniSeries/i.test(x.qid||x.q||"")?"series":"movie"}});
   }).catch(function(){return []});
 }
 function tvmazeSearch(q){
-  return getJSON("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q),7000).then(function(d){
+  return jget("https://api.tvmaze.com/search/shows?q="+encodeURIComponent(q)).then(function(d){
     return (d||[]).map(function(x){return x&&x.show}).filter(function(s){return s&&s.name}).map(function(s){
       return {id:(s.externals&&s.externals.imdb)||("tvm:"+s.id),name:s.name,
         year:(s.premiered||"").slice(0,4),poster:s.image&&s.image.medium,
-        desc:stripTags(s.summary),genres:s.genres||[],type:"series"};
+        genres:s.genres||[],type:"series"};
     });
   }).catch(function(){return []});
 }
 
-var ID_CACHE=LS.get("tn_ids",{});
-function fromTMDB(imdb,out){
-  if(!tkey())return Promise.resolve();
-  return fetchT("https://api.themoviedb.org/3/find/"+imdb+"?external_source=imdb_id&api_key="+encodeURIComponent(tkey()),5000).then(function(r){
-    if(!r.ok)return;
-    return r.json().then(function(d){
-      var m=(d.movie_results||[])[0]||(d.tv_results||[])[0];
-      if(m){if(!out.tmdb)out.tmdb=String(m.id);if(!out.orig)out.orig=(m.original_language||"").toLowerCase()}
-    });
-  }).catch(function(){});
-}
-function fromWD(imdb,out){
-  var q='SELECT ?code ?tmdbM ?tmdbT WHERE { ?f wdt:P345 "'+imdb+'". '+
-    'OPTIONAL { ?f wdt:P364 ?l. ?l wdt:P218 ?code. } '+
-    'OPTIONAL { ?f wdt:P4947 ?tmdbM. } OPTIONAL { ?f wdt:P4983 ?tmdbT. } } LIMIT 1';
-  var ctrl=new AbortController(),to=setTimeout(function(){ctrl.abort()},5000);
-  return fetch("https://query.wikidata.org/sparql?format=json&query="+encodeURIComponent(q),{headers:{Accept:"application/sparql-results+json"},signal:ctrl.signal})
-    .then(function(r){clearTimeout(to);if(!r.ok)return;return r.json().then(function(d){
-      var b=(d.results&&d.results.bindings&&d.results.bindings[0])||{};
-      if(!out.orig)out.orig=b.code?b.code.value.toLowerCase():"";
-      if(!out.tmdb)out.tmdb=(b.tmdbM||b.tmdbT||{}).value||"";
-    })}).catch(function(){clearTimeout(to)});
-}
-function fromWeb(name,type,out){
-  if(!name||out.tmdb)return Promise.resolve();
-  return fetchT(JINA+"https://www.themoviedb.org/search?query="+encodeURIComponent(name),9000).then(function(r){
-    if(!r.ok)return;
-    return r.text().then(function(t){
-      if(out.tmdb)return;
-      var m=t.match(/\/(?:movie|tv)\/(\d+)/);
-      if(m&&m[1])out.tmdb=m[1];
-    });
-  }).catch(function(){});
-}
-function resolveIds(key,name,type){
-  if(ID_CACHE[key])return Promise.resolve(ID_CACHE[key]);
-  var out={tmdb:"",orig:""};
-  var jobs=[];
-  if(/^tt\d+$/.test(key)){jobs.push(fromTMDB(key,out));jobs.push(fromWD(key,out))}
-  jobs.push(fromWeb(name,type,out));
-  return Promise.race(jobs).then(function(){
-    if(out.tmdb)return;return Promise.all(jobs);
-  }).then(function(){
-    if(out.tmdb||out.orig){ID_CACHE[key]=out;LS.set("tn_ids",ID_CACHE)}
-    return out;
-  });
-}
-
+/* dubs sirf tab jab tmdb id ho; warna language list fallback */
 function buildAudio(orig,dubs){
   var L=[];
   if(orig)L.push({v:orig,label:LNAME[orig]||orig.toUpperCase(),orig:true});
@@ -596,17 +508,24 @@ function audFor(id,orig){
   if(m[id])return m[id];
   return defaultAudio(orig);
 }
-function rememberAud(id,v){
-  if(!id)return;
-  var m=LS.get("tn_aud",{});
-  m[id]=v;LS.set("tn_aud",m);
-}
+function rememberAud(id,v){if(!id)return;var m=LS.get("tn_aud",{});m[id]=v;LS.set("tn_aud",m)}
 
-function paintAcc(){
-  var b=byId("bAcc");if(!b)return;
-  var av=LS.get("tn_avatar","");
-  if(av){b.innerHTML='<img src="'+av+'" style="width:100%;height:100%;object-fit:cover">';return}
-  b.textContent="M";
+/* ---- source helpers ---- */
+function canUse(s){
+  if(s.need==="tmdb")return !!state.tmdb;
+  if(s.need==="imdb")return !!state.imdb;
+  return !!(state.tmdb||state.imdb);
+}
+function firstUsable(from){
+  for(var i=from;i<SRV.length;i++)if(canUse(SRV[i]))return i;
+  for(var j=0;j<SRV.length;j++)if(canUse(SRV[j]))return j;
+  return -1;
+}
+function curSrv(){
+  var i=firstUsable(state.srv);
+  if(i<0)return null;
+  if(i!==state.srv){state.srv=i;LS.set("tn_srv",i)}
+  return SRV[i];
 }
 
 function go(v,push){
@@ -719,7 +638,6 @@ function renderHome(){
     }));
     m.appendChild(heroHost);
 
-    var newHost=el("div");m.appendChild(newHost);
     var realHost=el("div");m.appendChild(realHost);
     var localHost=el("div");m.appendChild(localHost);
     localHost.appendChild(localRow("Trending Now",LOCAL_MOVIES,"movie"));
@@ -733,7 +651,7 @@ function renderHome(){
       tag=tag?tag.split(".").slice(0,2).join(". ")+".":"Hindi dubbing, HD aur 4K.";
       heroHost.innerHTML="";
       heroHost.appendChild(buildHero(hero.name,hero.background||hero.poster,hero.genres,tag,function(){
-        openDetail("movie",hero.id);
+        openDetail("movie",hero.id,1,1,hero);
       }));
     }).catch(function(){});
 
@@ -805,7 +723,7 @@ function renderBrowse(type){
       list.forEach(function(it){
         var c=el("div");
         c.innerHTML='<div class="ph"><img loading="lazy" decoding="async" src="'+esc(img(it.poster))+'"></div><div class="t">'+esc(it.name)+'</div>';
-        c.onclick=function(){openDetail(it.type||type,it.id)};
+        c.onclick=function(){openDetail(it.type||type,it.id,1,1,it)};
         g.appendChild(c);
       });
       if(!list.length&&reset)g.appendChild(el("div","empty","Nothing here."));
@@ -814,11 +732,11 @@ function renderBrowse(type){
         g.appendChild(b);$(".retry",b).onclick=function(){state.cache={};load(1)}}
     });
   }
-  var all=el("button","tab on","All");
+  var all=el("button","chip on","All");
   all.onclick=function(){cur=null;Array.prototype.forEach.call(ch.children,function(c){c.classList.remove("on")});all.classList.add("on");load(1)};
   ch.appendChild(all);
   GENRES.forEach(function(gn){
-    var b=el("button","tab",gn);
+    var b=el("button","chip",gn);
     b.onclick=function(){cur=gn;Array.prototype.forEach.call(ch.children,function(c){c.classList.remove("on")});b.classList.add("on");load(1)};
     ch.appendChild(b);
   });
@@ -835,8 +753,12 @@ function openDetail(type,id,startS,startE,stub){
       m.innerHTML='<div class="empty">Load nahi hua.<br><button class="retry">Retry</button></div>';
       $(".retry",m).onclick=function(){state.cache={};openDetail(type,id,startS,startE,stub)};return;
     }
-    state.item=d;state.imdb=id;state.orig="";state.tmdb="";state.audioList=[];
-    state.idsPromise=resolveIds(id,d.name,type);
+    /* tmdb id seedha meta/stub se — koi external resolver nahi */
+    state.item=d;state.imdb=d.imdb_id||id;
+    state.tmdb=d.moviedb_id?String(d.moviedb_id):(stub&&stub.moviedb_id?String(stub.moviedb_id):"");
+    state.orig=(d.language||"").slice(0,2).toLowerCase();
+    if(state.orig.length!==2)state.orig="";
+    state.audioList=buildAudio(state.orig,null);
 
     m.innerHTML="";
     var wrap=el("div");wrap.id="det";
@@ -855,7 +777,7 @@ function openDetail(type,id,startS,startE,stub){
     var mm=el("div","m");
     mm.appendChild(el("span",null,esc(d.releaseInfo||"")));
     mm.appendChild(el("span",null,"&#9733; "+esc(d.imdbRating||"-")));
-    mm.appendChild(el("span","pill","&#128266; Hindi dub"));
+    mm.appendChild(el("span","pill dub","&#128266; Hindi dub"));
     body.appendChild(mm);
 
     var btns=el("div");btns.style.cssText="display:flex;gap:11px;margin-bottom:18px";
@@ -920,9 +842,13 @@ function openDetail(type,id,startS,startE,stub){
 }
 
 function pushHist(type,id,name,poster){
-  var arr=(LS.get("tn_hist",{}).guest||[]).filter(function(x){return x.id!==id});
-  arr.unshift({id:id,type:type,name:name,poster:poster,t:Date.now()});
-  LS.set("tn_hist",{guest:arr.slice(0,60)});
+  var all=LS.get("tn_hist",{});
+  if(Array.isArray(all))all={guest:all};
+  all=obj(all);
+  var a=arr(all.guest).filter(function(x){return x.id!==id});
+  a.unshift({id:id,type:type,name:name,poster:poster,t:Date.now()});
+  all.guest=a.slice(0,60);
+  LS.set("tn_hist",all);
 }
 
 function enterFS(){
@@ -944,9 +870,9 @@ document.addEventListener("fullscreenchange",function(){
 });
 
 function play(type,id,s,e){
-  var wait=(!state.tmdb&&state.idsPromise)?(toast("Preparing\u2026"),state.idsPromise):Promise.resolve();
-  wait.then(function(){
-    if(!state.tmdb){toast("TMDB id nahi mila, thodi der baad try karo");return}
+  try{
+    var srv=curSrv();
+    if(!srv){toast("Is title ki id nahi mili");return}
     var it=state.item&&state.item.id===id?state.item:null;
     var name=it?it.name:"Playing";
     state.s=s||1;state.e=e||1;state.healthy=false;state.mode="play";state.trackOpts=null;state.tries=0;
@@ -967,11 +893,12 @@ function play(type,id,s,e){
     mount();
     if(state.set.auto==="1")enterFS();
     try{history.pushState({pl:1},"")}catch(e2){}
-  }).catch(function(){});
+  }catch(err){console.warn(err);toast("Play fail: "+(err.message||err))}
 }
+
 function curUrl(){
-  var c={t:state.playType,tmdb:state.tmdb,imdb:state.imdb,s:state.s,e:state.e,aud:state.aud,pos:state.pos,orig:state.orig};
-  var srv=SRV[state.srv]||SRV[0];
+  var srv=curSrv()||SRV[0];
+  var c={t:state.playType,tmdb:state.tmdb,imdb:state.imdb,s:state.s,e:state.e,aud:state.aud,pos:state.pos};
   var u=srv.u(c);
   if(state.tries>0)u+=(u.indexOf("?")>=0?"&":"?")+"_="+Date.now();
   return u;
@@ -981,9 +908,10 @@ function onStuck(){
   if(state.healthy||state.mode!=="play")return;
   state.tries++;
   if(state.tries<=1){mount();return}
-  if(state.srv<SRV.length-1){
-    state.srv++;LS.set("tn_srv",state.srv);state.tries=0;
-    toast("Server nahi chala \u2014 "+SRV[state.srv].name+" try");
+  var nxt=firstUsable(state.srv+1);
+  if(nxt!==state.srv&&nxt>=0){
+    state.srv=nxt;LS.set("tn_srv",nxt);state.tries=0;
+    toast("Server nahi chala \u2014 "+SRV[nxt].name);
     mount();return;
   }
   showStuck();
@@ -1047,11 +975,10 @@ function mount(){
   clearTimeout(state.loadTimer);clearTimeout(state.settleTimer);clearInterval(state.posTimer);
   state.healthy=false;state.audioDone=false;state.audTry=0;state.panelWanted=false;state.trackOpts=null;
   byId("plStuck").classList.add("hidden");
-  state.token++;
   var st=byId("stage");
   Array.prototype.forEach.call(st.querySelectorAll("iframe,video"),function(f){f.remove()});
   byId("plLoad").classList.remove("off");
-  byId("plHint").textContent=(state.tries>0?"Retry \u00b7 ":"")+(SRV[state.srv]||SRV[0]).name;
+  byId("plHint").textContent=(state.tries>0?"Retry \u00b7 ":"")+((curSrv()||SRV[0]).name);
   arm();
   var f=document.createElement("iframe");
   f.setAttribute("allowfullscreen","");
@@ -1073,7 +1000,7 @@ function showStuck(){clearTimeout(state.loadTimer);byId("plStuck").classList.rem
   byId("plLoad").classList.add("off");byId("plHint").textContent="Stuck"}
 
 function closePlayer(){
-  clearTimeout(state.loadTimer);clearTimeout(state.settleTimer);clearInterval(state.posTimer);state.token++;
+  clearTimeout(state.loadTimer);clearTimeout(state.settleTimer);clearInterval(state.posTimer);
   Array.prototype.forEach.call(byId("stage").querySelectorAll("iframe,video"),function(f){f.remove()});
   byId("pl").classList.add("hidden");byId("ctl").classList.add("hidden");
   document.body.classList.remove("playing","fs");
@@ -1116,7 +1043,7 @@ function paintCtl(){
     var rows=(state.trackOpts||[]).filter(function(o){return o.option==="audio"});
     note.textContent=rows.length
       ? "Player ki apni audio list \u2014 tap karte hi switch ho jaata hai."
-      : "Is server pe audio list nahi. Neeche se bhasha chuno \u2014 player usi bhasha ke dub server pe reload hoga.";
+      : "Is server pe audio list nahi. Neeche se bhasha chuno \u2014 dub server pe reload hoga.";
     rows.forEach(function(o){
       var b=el("button",o.selected?"on":"",esc(o.label||String(o.value)));
       if(o.selected)b.appendChild(el("span","tick","\u2713"));
@@ -1131,8 +1058,7 @@ function paintCtl(){
       };
       list.appendChild(b);
     });
-    var extra=(state.audioList.length?state.audioList:buildAudio(state.orig));
-    extra.forEach(function(o){
+    state.audioList.forEach(function(o){
       if(audioRowFor(o.v))return;
       if(o.v===state.aud)return;
       var b=el("button","",esc(o.label)+(o.orig?' <span class="hint">original</span>':""));
@@ -1158,9 +1084,7 @@ function paintCtl(){
     return;
   }
   if(ctlTab==="Quality"){
-    note.textContent=(SRV[state.srv]||SRV[0]).tracks
-      ? "Quality player ke andar bhi badal sakte ho."
-      : "Player ke andar settings se bhi quality badalti hai. Yahan se lock kar sakte ho.";
+    note.textContent="Player ke andar settings se bhi quality badalti hai.";
     [["2160","4K (2160p)"],["1440","2K (1440p)"],["1080","1080p"],["720","720p"],["480","480p"],["auto","Auto (best)"]].forEach(function(pair){
       var b=el("button",state.set.qual===pair[0]?"on":"",pair[1]);
       b.onclick=function(){
@@ -1200,7 +1124,7 @@ function paintCtl(){
 function setAud(v){
   state.aud=v;state.audioDone=false;state.audTry=0;
   rememberAud(state.imdb||state.playId,v);
-  if(!(SRV[state.srv]||SRV[0]).dub)state.srv=0;
+  if(!(SRV[state.srv]||SRV[0]).dub){var i=firstUsable(0);if(i>=0){state.srv=i;LS.set("tn_srv",i)}}
   byId("audTxt").textContent=audLabel(v);
   byId("plSub").textContent=(state.playType==="series"?("S"+state.s+" E"+state.e+" \u00b7 "):"")+"\uD83D\uDD0A "+audLabel(v);
   byId("ctl").classList.add("hidden");
@@ -1261,10 +1185,11 @@ function wire(){
   byId("plNew").onclick=function(){window.open(curUrl(),"_blank")};
   byId("stkNext").onclick=function(){byId("plStuck").classList.add("hidden");state.tries=0;mount()};
   byId("stkSrv").onclick=function(){
-    if(state.srv>=SRV.length-1){toast("Aakhri server");return}
-    state.srv++;LS.set("tn_srv",state.srv);state.tries=0;
+    var nxt=firstUsable(state.srv+1);
+    if(nxt===state.srv||nxt<0){toast("Aakhri server");return}
+    state.srv=nxt;LS.set("tn_srv",nxt);state.tries=0;
     byId("plStuck").classList.add("hidden");
-    toast(SRV[state.srv].name+" \u2014 loading");
+    toast(SRV[nxt].name+" \u2014 loading");
     mount();
   };
   byId("stkClose").onclick=closePlayer;
@@ -1297,7 +1222,6 @@ function wire(){
   try{
     fillSetAud();
     history.replaceState({v:"home"},"");
-    paintAcc();
     go("home",false);
   }catch(e){console.warn(e);try{go("home",false)}catch(_){}}
 })();
