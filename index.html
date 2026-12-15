@@ -21,8 +21,7 @@
 <title>MovieBox</title>
 <link rel="preconnect" href="https://v3-cinemeta.strem.io/" crossorigin>
 <link rel="preconnect" href="https://api.themoviedb.org/">
-<link rel="preconnect" href="https://vidlink.pro/" crossorigin>
-<link rel="preconnect" href="https://player.vidfast.vc/" crossorigin>
+<link rel="preconnect" href="https://web.nxsha.app/" crossorigin>
 <link rel="preconnect" href="https://vidbolt.pro/" crossorigin>
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com/" crossorigin>
 <link rel="preconnect" href="https://www.googleapis.com/" crossorigin>
@@ -370,6 +369,7 @@ body.fs #stage { margin: 0; border: 0; border-radius: 0; }
     <button class="k squish" id="btnSubs"><svg viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="4"></rect><path d="M8 13h3M14 13h2"></path></svg>CC</button>
     <button class="k squish" id="btnSrv"><svg viewBox="0 0 24 24"><path d="m12 4 8 4-8 4-8-4 8-4z"></path><path d="m4 12 8 4 8-4"></path></svg>Source</button>
     <button class="k squish" id="plNext"><svg viewBox="0 0 24 24"><path d="M6 6l9 6-9 6V6z"></path><path d="M18 6v12"></path></svg>Next</button>
+    <button class="k squish" id="plDl"><svg viewBox="0 0 24 24"><path d="M12 16V5"></path><path d="m7.5 9.5 4.5-4.5 4.5 4.5"></path><path d="M5 19h14"></path></svg>Download</button>
     <button class="k squish" id="plNew"><svg viewBox="0 0 24 24"><path d="M14 5h5v5"></path><path d="M19 5l-7 7"></path><path d="M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4"></path></svg>New tab</button>
     <span id="plHint"></span>
   </div>
@@ -477,6 +477,8 @@ const IMDB_Q="https://v3.sg.media-imdb.com/suggestion/x/";
 const JINA="https://r.jina.ai/";
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const tkey=()=>LS.get("nfx_tkey","")||TMDB_KEY;
+/* server list badla hai - purana saved index reset */
+if(LS.get("tn_srv_v",0)!==2){LS.set("tn_srv",0);LS.set("tn_srv_v",2)}
 
 const WRAPS=[
   u=>u,
@@ -509,25 +511,12 @@ const AUDIO_PARAM={hi:"hindi",ta:"tamil",te:"telugu",ml:"malayalam",kn:"kannada"
  it:"italian",pt:"portuguese",ru:"russian",ar:"arabic",tr:"turkish",id:"indonesian",ja:"japanese",ko:"korean",
  zh:"chinese",th:"thai",vi:"vietnamese",nl:"dutch",pl:"polish",uk:"ukrainian",fa:"persian",he:"hebrew",sw:"swahili"};
 
-/* ---- servers: pehla default, baaki auto-fallback ---- */
-const isoOf=c=>c.aud&&c.aud!=="original"?c.aud:(c.orig||"en");
-const subIso=()=>{
-  const s=state.set.sub;
-  if(!s||s==="off")return state.orig||"en";
-  return {hin:"hi",eng:"en",tam:"ta",tel:"te",mal:"ml",ben:"bn",mar:"mr",spa:"es",fra:"fr",deu:"de"}[s]||"en";
-};
+/* ---- ek hi chalta hua server (Multi-Lang = dubbing wala) + purana backup ---- */
 const SRV=[
- {id:"vl",name:"VidLink \u00b7 HD + dubbing",dub:true,
-  u:c=>"https://vidlink.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?primaryColor=e8c07d&secondaryColor=170000&iconColor=e8c07d&title=false&poster=false&autoplay=true&nextbutton=true&lang="+isoOf(c)},
- {id:"vf",name:"VidFast \u00b7 HD + dubbing",dub:true,
-  u:c=>"https://player.vidfast.vc/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
-    +"?theme=e8c07d&autoPlay=true&title=false&poster=false&serverPickerPosition=top-left&sub="+subIso()},
- {id:"esu",name:"EmbedSU \u00b7 dubbing",dub:true,
-  u:c=>"https://embed.su/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?lang="+isoOf(c)},
- {id:"vcc",name:"VidSrc \u00b7 dubbing",dub:true,
-  u:c=>"https://vidsrc.cc/v2/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)+"?autoPlay=true&lang="+isoOf(c)},
- {id:"vp",name:"MovieBox (track control)",tracks:true,
+ {id:"nx",name:"NXSHA \u00b7 Multi-Lang HD",dub:true,
+  u:c=>"https://web.nxsha.app/embed/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
+    +"?server=AwsPly-[Multi-Lang]"},
+ {id:"vp",name:"MovieBox (backup)",tracks:true,
   u:c=>"https://vidbolt.pro/"+(c.t==="movie"?"movie/"+c.tmdb:"tv/"+c.tmdb+"/"+c.s+"/"+c.e)
     +"?theme=e8c07d&autoPlay=true&title=false&poster=false&mobileSheets=true&landscape=true"
     +(c.aud&&c.aud!=="original"?"&audio="+(AUDIO_PARAM[c.aud]||c.aud):"")
@@ -882,7 +871,7 @@ const ROWS=[
  ["Crime","movie","top","Crime"]
 ];
 
-/* ads ka block hata diya - sirf setup nudge */
+/* ad block hata diya - sirf setup nudge */
 function setupBanner(host){
   if(tkey()||LS.get("tn_setup_off",false))return;
   const b=el("div","lg");b.id="setup";
@@ -1120,7 +1109,6 @@ async function openDetail(type,id,startS,startE,stub){
   state.orig="";state.tmdb="";state.audioList=[];
   state.idsPromise=resolveIds(id,d.name,type);
 
-  /* page turant render, ids aur dubs background me */
   m.innerHTML="";
   const wrap=el("div");wrap.id="det";
   const bg=d.background||d.poster;
@@ -1413,6 +1401,10 @@ document.addEventListener("keydown",e=>{
 $("#plBack").onclick=()=>{ if(document.body.classList.contains("fs")){exitFS();return} history.back() };
 $("#plNext").onclick=()=>mount();
 $("#plNew").onclick=()=>window.open(curUrl(),"_blank");
+$("#plDl").onclick=()=>{
+  if(!state.tmdb)return toast("TMDB id nahi mila, thodi der baad try karo");
+  window.open("https://web.nxsha.app/dl/"+(state.playType==="movie"?"movie/"+state.tmdb:"tv/"+state.tmdb+"/"+state.s+"/"+state.e),"_blank");
+};
 
 let ctlTab="Audio";
 function openCtl(group){
@@ -1443,7 +1435,7 @@ function paintCtl(){
     const rows=(state.trackOpts||[]).filter(o=>o.option==="audio");
     note.textContent = rows.length
       ? "Player ki apni audio list \u2014 tap karte hi switch ho jaata hai."
-      : "Is server pe track list nahi mili. Neeche se koi bhi dub chuno \u2014 player usi bhasha mein khulega.";
+      : "Is server pe language player ke andar \u2018Subtitles\u2019 button mein bhi hai. Neeche se chunne par player usi bhasha mein khulega.";
     rows.forEach(o=>{
       const b=el("button",o.selected?"on":"",esc(o.label||String(o.value)));
       if(o.selected)b.appendChild(el("span","tick","\u2713"));
@@ -1490,7 +1482,7 @@ function paintCtl(){
   if(ctlTab==="Quality"){
     note.textContent = (SRV[state.srv]||SRV[0]).tracks
       ? "Quality player ke andar bhi badal sakte ho."
-      : "Is server pe quality player ke andar \u2699 se chunte hain.";
+      : "Quality player ke andar player ke \u2699 / settings se chunte hain. Yahan se bhi try kar sakte ho.";
     [["2160","4K (2160p)"],["1440","2K (1440p)"],["1080","1080p"],["720","720p"],["480","480p"],["auto","Auto (best)"]].forEach(([v,l])=>{
       const b=el("button",state.set.qual===v?"on":"",l);
       b.onclick=()=>{
